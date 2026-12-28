@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
+language="${1:-zh-Hans}"
+case "$language" in zh-Hans|en) ;; *) exit 2 ;; esac
 app="$PWD/work/贴纸桥验收.app"
 test -f "$app/Contents/Helpers/TrialWriter" && test ! -e "$app/Contents/Helpers/StickerWriter"
 run=$(mktemp -d "${TMPDIR%/}/StickerBridge-UI-XXXXXXXX")
@@ -32,7 +34,7 @@ codesign --verify --strict --deep "$run/贴纸桥验收.app"
 echo "Starting isolated UI check"
 domain=$(/usr/bin/uuidgen)
 for phase in capture restore; do
-    open -n "$run/贴纸桥验收.app" --args --capture "$run" --trial-domain "$domain" --phase "$phase"
+    open -n "$run/贴纸桥验收.app" --args -AppleLanguages "($language)" --capture "$run" --trial-domain "$domain" --phase "$phase"
     for n in {1..150};do
         if [[ -e "$out/$phase.txt" ]]; then
             if grep -qE '^complete$|^error:' "$out/$phase.txt"; then break; fi
@@ -44,7 +46,7 @@ for phase in capture restore; do
         cat "$out/$phase.txt" | tee -a work/qa/latest.txt
         echo | tee -a work/qa/latest.txt
         if compgen -G "$out/shots/*.png" >/dev/null;then cp "$out/shots/"*.png work/qa/shots/;fi
-        if grep -q '^complete$' "$out/$phase.txt";then continue;fi
+        if grep -q '^complete$' "$out/$phase.txt" && grep -qx "locale $language" "$out/$phase.txt";then continue;fi
         if grep -q '^error:' "$out/$phase.txt";then echo "Window check failed in $phase. Check $run"; exit 1;fi
     fi
     echo "Test did not finish in time. Check $run"

@@ -9,10 +9,10 @@ enum Source: String, CaseIterable, Codable, Identifiable, Sendable {
   var title: String {
     switch self {
     case .qq: "QQ"
-    case .wechat: "微信"
+    case .wechat: L("微信")
     case .whatsapp: "WhatsApp"
     case .telegram: "Telegram"
-    case .files: "本地文件"
+    case .files: L("本地文件")
     }
   }
   var symbol: String {
@@ -31,11 +31,11 @@ enum Source: String, CaseIterable, Codable, Identifiable, Sendable {
   }
   var explanation: String {
     switch self {
-    case .qq: "读取 QQ 的收藏原图和商城表情包清单。也可以只选一个账号下的 Emoji 文件夹。"
-    case .wechat: "读取微信能直接打开的表情图片。若缓存为专用格式，请选择已导出的表情文件夹。"
-    case .whatsapp: "从 WhatsApp 的 stickers 文件夹读取本地 WebP 贴纸，按贴纸包分组。"
-    case .telegram: "选择 Telegram Desktop 导出结果中的 stickers 文件夹。支持 WebP 等图片，跳过 TGS 和视频。"
-    case .files: "选择一张、多张图片或整个文件夹。可直接拖入窗口。"
+    case .qq: L("读取 QQ 的收藏原图和商城表情包清单。也可以只选一个账号下的 Emoji 文件夹。")
+    case .wechat: L("读取微信能直接打开的表情图片。若缓存为专用格式，请选择已导出的表情文件夹。")
+    case .whatsapp: L("从 WhatsApp 的 stickers 文件夹读取本地 WebP 贴纸，按贴纸包分组。")
+    case .telegram: L("选择 Telegram Desktop 导出结果中的 stickers 文件夹。支持 WebP 等图片，跳过 TGS 和视频。")
+    case .files: L("选择一张、多张图片或整个文件夹。可直接拖入窗口。")
     }
   }
 }
@@ -44,11 +44,11 @@ enum Quality: Int, Codable, Sendable {
   case thumbnail, cache, local, original, publicImage
   var title: String {
     switch self {
-    case .original: "本地原图"
-    case .cache: "聊天缓存"
-    case .thumbnail: "缩略图"
-    case .local: "源文件"
-    case .publicImage: "商城大图"
+    case .original: L("本地原图")
+    case .cache: L("聊天缓存")
+    case .thumbnail: L("缩略图")
+    case .local: L("源文件")
+    case .publicImage: L("商城大图")
     }
   }
   var isPreview: Bool { self == .thumbnail || self == .cache }
@@ -71,7 +71,7 @@ extension String {
       if name.utf8.count + String(char).utf8.count > 164 { break }
       name.append(char)
     }
-    return name.isEmpty ? "贴纸" : name
+    return name.isEmpty ? L("贴纸") : name
   }
   var looksLikeHash: Bool { count == 32 && utf8.count == 32 && allSatisfy(\.isHexDigit) }
 }
@@ -140,9 +140,9 @@ struct Asset: Identifiable, Hashable, Sendable {
   var originalURL: URL?
   var byteText: String { ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }
   var searchable: String {
-    [title, keywords, pack, category, url.lastPathComponent].joined(separator: " ")
+    [title, keywords, pack, category, category.categoryTitle, url.lastPathComponent].joined(separator: " ")
   }
-  var groupName: String { pack.isEmpty ? category : pack }
+  var groupName: String { pack.isEmpty ? category.categoryTitle : pack }
   var exportName: String { title.cleanName + "." + format.ext }
 
   static func read(
@@ -173,14 +173,14 @@ struct Asset: Identifiable, Hashable, Sendable {
   }
 
   func sourceData(max: Int = 512_000_000) throws -> Data {
-    guard bytes <= max else { throw BridgeError("文件过大，请先导出源文件。") }
+    guard bytes <= max else { throw BridgeError(L("文件过大，请先导出源文件。")) }
     guard let fresh = Asset.read(url, source, category), fresh.bytes == bytes,
       fresh.modified == modified, fresh.format == format
-    else { throw BridgeError("源文件已变化或无法读取，请刷新来源。") }
+    else { throw BridgeError(L("源文件已变化或无法读取，请刷新来源。")) }
     let data = try Data(contentsOf: url)
     guard data.count == bytes, let checked = CGImageSourceCreateWithData(data as CFData, nil),
       Format.sniff(checked) == format
-    else { throw BridgeError("无法验证源文件。") }
+    else { throw BridgeError(L("无法验证源文件。")) }
     return data
   }
 }

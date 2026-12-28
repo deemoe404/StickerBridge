@@ -40,7 +40,7 @@
       }
       let absent = qa.appendingPathComponent(UUID().uuidString, isDirectory: true)
       lib.revealExport(absent)
-      try require(lib.notice?.title == "无法显示导出位置" && lib.operation == nil, "未拦截已移动的导出目录")
+      try require(lib.notice?.title == L("无法显示导出位置") && lib.operation == nil, "未拦截已移动的导出目录")
       lib.notice = nil
       log("PASS 完成提示的 32 组自动关闭条件和导出目录失效处理")
     }
@@ -175,7 +175,7 @@
       try await shot("settings-warning", settings: true)
       lib.pickExport(.menu)
       try require(
-        lib.notice?.title == "未更改默认导出位置" && lib.dialog == nil && lib.chosen == selection,
+        lib.notice?.title == L("未更改默认导出位置") && lib.dialog == nil && lib.chosen == selection,
         "更换目录失败不应提交导出")
       lib.notice = nil
       response = [standard]
@@ -216,10 +216,10 @@
       lib.show(.help)
       try await shot("help", sheet: true)
       try await closeSheet()
-      lib.operation = OperationState(title: "正在导出源文件", current: 13, total: 24)
+      lib.operation = OperationState(title: L("正在导出源文件"), current: 13, total: 24)
       try await shot("progress", sheet: true, delay: 1020)
-      lib.operation = OperationState(title: "正在准备贴纸")
-      lib.compressionPrompt = "「小蓝猫」需要压缩为 320 × 240 才能保留动画。画质可能降低，原文件不会改动。以下选择仅用于这次需要压缩的动图。"
+      lib.operation = OperationState(title: L("正在准备贴纸"))
+      lib.compressionPrompt = L("「\("小蓝猫")」需要压缩为 \(320) × \(240) 才能保留动画。画质可能降低，原文件不会改动。以下选择仅用于这次需要压缩的动图。")
       try await shot("compression", sheet: true)
       lib.compressionPrompt = nil
       lib.operation = nil

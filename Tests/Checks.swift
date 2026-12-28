@@ -164,6 +164,15 @@ import UniformTypeIdentifiers
     let invalid = BridgeBatch(items: Array(repeating: c, count: 51))
     try check((try? invalid.check()) == nil, "超量添加被阻止")
     let path = URL(fileURLWithPath: "work/mac/native/TrialWriter")
+    try check(ProtocolInfo.supportsWriter(major: 26, build: "25A354")
+        && ProtocolInfo.supportsWriter(major: 27, build: "26D5036g")
+        && !ProtocolInfo.supportsWriter(major: 27, build: "26D000")
+        && !ProtocolInfo.supportsWriter(major: 26, build: "")
+        && !ProtocolInfo.supportsWriter(major: 28, build: "27A1"), "系统范围与未知版本保护")
+    try check(!WriterClient.probe(executable: URL(fileURLWithPath: "/usr/bin/true"))
+      && !WriterClient.probe(executable: root.appendingPathComponent("missing")),
+      "助手缺失或没有回执时禁用添加")
+    try check(WriterClient.probe(executable: path), "独立临时库自检静态图和 GIF")
     let r = try WriterClient.submit(BridgeBatch(items: [a, b, c, a]), executable: path)
     try check(
       r.added == 3 && r.duplicates == 1 && r.error == nil && r.backup != nil,

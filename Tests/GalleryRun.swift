@@ -113,18 +113,24 @@
       window.makeKeyAndOrderFront(nil)
       NSApp.activate()
       NSApp.appearance = NSAppearance(named: .aqua)
+      let language = Bundle.main.preferredLocalizations.first
+      let english = language == "en"
+      try require(L("贴纸桥") == (english ? "StickerBridge" : "贴纸桥")
+        && ScannerService.market.categoryTitle == (english ? "Store" : "商城表情"),
+        "本地化资源缺失")
+      log("locale " + (language ?? "unknown"))
       log("phase \(phase), pid \(ProcessInfo.processInfo.processIdentifier)")
       lib.trialPanelResponse = { [weak self] panel in
         guard let self else { return nil }
         let prompt = panel.prompt ?? ""
         self.prompts.append(prompt)
-        if prompt.hasPrefix("连接") {
+        if prompt.hasPrefix("连接") || prompt.hasPrefix("Connect") {
           self.configured =
             self.configured && panel.canChooseDirectories && !panel.canChooseFiles
             && !panel.canCreateDirectories && !panel.allowsMultipleSelection
             && !panel.resolvesAliases
         }
-        if prompt == "允许读取" {
+        if prompt == L("允许读取") {
           self.configured =
             self.configured && panel.canChooseDirectories && !panel.canChooseFiles
             && !panel.canCreateDirectories && !panel.allowsMultipleSelection
@@ -276,6 +282,7 @@
       lib.start()
       try require(lib.setup && lib.current == nil && prompts.isEmpty, "错误的首次设置")
       try await shot("start")
+      try require(lib.writerSupported, "临时库兼容性检查未通过")
       response = nil
       for s in Library.appSources { lib.pickFolder(s) }
       try require(configured && prompts.count == 4 && lib.connectedSources.isEmpty, "首次取消")

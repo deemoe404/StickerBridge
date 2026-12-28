@@ -18,10 +18,10 @@ enum StickerRenderer {
       let src = CGImageSourceCreateWithData(
         data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
       CGImageSourceGetStatus(src) == .statusComplete
-    else { throw BridgeError("图片未下载完整。") }
+    else { throw BridgeError(L("图片未下载完整。")) }
     let size = item.format
     if animated && size.animated && !ProtocolInfo.acceptsAnimation(size) {
-      throw BridgeError("动图超过 \(ProtocolInfo.maxFrames) 帧或像素总量太大。可只添加首帧，或原样导出。")
+      throw BridgeError(L("动图超过 \(ProtocolInfo.maxFrames) 帧或像素总量太大。可只添加首帧，或原样导出。"))
     }
     let first = try draw(src, 0, format: size)
     let still = try png(first)
@@ -32,7 +32,7 @@ enum StickerRenderer {
           kCGImageSourceCreateThumbnailFromImageAlways: true,
           kCGImageSourceThumbnailMaxPixelSize: 96, kCGImageSourceCreateThumbnailWithTransform: true,
         ] as CFDictionary)
-    else { throw BridgeError("无法制作键盘缩略图。") }
+    else { throw BridgeError(L("无法制作键盘缩略图。")) }
     let preview = try png(image)
     let animation: StickerImage?
     if !size.animated || !animated {
@@ -80,11 +80,11 @@ enum StickerRenderer {
       let context = CGContext(
         data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-    else { throw BridgeError("无法解码第 \(index + 1) 帧。") }
+    else { throw BridgeError(L("无法解码第 \(index + 1) 帧。")) }
     context.interpolationQuality = .high
     context.setBlendMode(.copy)
     context.draw(frame, in: CGRect(x: 0, y: 0, width: w, height: h))
-    guard let rendered = context.makeImage() else { throw BridgeError("无法生成贴纸图像。") }
+    guard let rendered = context.makeImage() else { throw BridgeError(L("无法生成贴纸图像。")) }
     return rendered
   }
 
@@ -93,9 +93,9 @@ enum StickerRenderer {
     guard
       let encoder = CGImageDestinationCreateWithData(
         bytes, UTType.png.identifier as CFString, 1, nil)
-    else { throw BridgeError("无法初始化 PNG 编码器。") }
+    else { throw BridgeError(L("无法初始化 PNG 编码器。")) }
     CGImageDestinationAddImage(encoder, image, nil)
-    guard CGImageDestinationFinalize(encoder) else { throw BridgeError("PNG 编码失败。") }
+    guard CGImageDestinationFinalize(encoder) else { throw BridgeError(L("PNG 编码失败。")) }
     return StickerImage(data: bytes as Data, width: image.width, height: image.height)
   }
 
@@ -202,7 +202,7 @@ enum StickerRenderer {
         unavailable.insert(codec)
       }
     }
-    throw BridgeError("未能在 500 KB 以内保留全部帧和播放时长，已跳过。可导出原动图或只添加首帧。")
+    throw BridgeError(L("未能在 500 KB 以内保留全部帧和播放时长，已跳过。可导出原动图或只添加首帧。"))
   }
 
   private static func encodeAnimation(

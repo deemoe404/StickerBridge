@@ -55,7 +55,7 @@ final class FilePromise: NSObject, NSFilePromiseProviderDelegate, @unchecked Sen
     Self.writes
   }
   func write(to url: URL) throws {
-    guard url.isFileURL, !url.hasDirectoryPath else { throw BridgeError("请拖到可写入的文件夹。") }
+    guard url.isFileURL, !url.hasDirectoryPath else { throw BridgeError(L("请拖到可写入的文件夹。")) }
     let data = try asset.sourceData()
     try Exporter.writeVerified(data, to: url)
   }
@@ -164,7 +164,7 @@ final class FilePromise: NSObject, NSFilePromiseProviderDelegate, @unchecked Sen
     if !errors.isEmpty {
       library?.finish(
         Notice(
-          title: "\(errors.count) 个文件未能拖出",
+          title: L("\(errors.count) 个文件未能拖出"),
           body: errors.prefix(3).joined(separator: "\n"), warning: true))
     }
     providers.removeAll()

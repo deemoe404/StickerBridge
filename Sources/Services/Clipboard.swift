@@ -26,13 +26,13 @@ import UniformTypeIdentifiers
           let src = CGImageSourceCreateWithData(data as CFData, nil), let format = Format.sniff(src)
         else { continue }
         let destination = scratch.appendingPathComponent(
-          "粘贴的图片 " + UUID().uuidString.prefix(6) + "." + format.ext)
+          L("粘贴的图片 ") + UUID().uuidString.prefix(6) + "." + format.ext)
         try data.write(to: destination, options: .withoutOverwriting)
         result.append(destination)
         break
       }
     }
-    guard !result.isEmpty else { throw BridgeError("剪贴板中没有可读取的图片。可在聊天应用里复制图片，或直接选择图片文件。") }
+    guard !result.isEmpty else { throw BridgeError(L("剪贴板中没有可读取的图片。可在聊天应用里复制图片，或直接选择图片文件。")) }
     return result
   }
 }

@@ -36,7 +36,7 @@
           for _ in 0..<1200 {
             try await wait(200)
             if lib.access.stored(.output), lib.outputName == "验收导出",
-              lib.banner?.title == "已导出 1 / 1 张"
+              lib.banner?.title == L("已导出 \("1 / 1") 张")
             {
               try await settle()
               lib.access.defaults.synchronize()
@@ -75,7 +75,7 @@
       try await settle()
       try require(
         lib.stickerReady && lib.trialCompletions == 1 && prompts.isEmpty && lib.notice == nil
-          && lib.banner?.title == "已添加 1 张贴纸" && (try? Data(contentsOf: db)) == original,
+          && lib.banner?.title == L("已添加 \(1) 张贴纸") && (try? Data(contentsOf: db)) == original,
         "系统选择器返回后重启未能直接添加到测试副本")
       try await shot("panel-reopened")
       log("PASS 系统选择器返回后重启，直接导出、添加到测试副本并回读，文件均为 \(gif.bytes) 字节，未再次询问")

@@ -122,7 +122,7 @@
       window.setContentSize(NSSize(width: 820, height: 530))
       try await shot("large-selection", delay: 720)
       try checkToolbar()
-      try require(lib.chosen.count == 10433 && lib.addLabel.contains("10433"), "最小窗口多选状态丢失")
+      try require(lib.chosen.count == 10433 && lib.addLabel.filter(\.isNumber) == "10433", "最小窗口多选状态丢失")
       window.setFrame(size, display: true)
       try await wait(420)
       lib.fixture(.qq, scan, ScannerService.market)

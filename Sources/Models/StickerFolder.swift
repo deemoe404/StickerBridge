@@ -6,15 +6,15 @@ enum StickerFolderIssue: String, Error, LocalizedError, Codable, Sendable {
   case wrongFolder, missing, unsafe, denied, noWrite, stale, busy, unsupported, unavailable
   var errorDescription: String? {
     switch self {
-    case .wrongFolder: return "请只选系统定位的 Stickers 文件夹。其他目录或单个文件不能用作贴纸库。"
-    case .missing: return "找不到贴纸库。请先在「信息」中打开一次「贴纸」，再重新选择文件夹。"
-    case .unsafe: return "贴纸库的位置或文件类型异常。为保护原库，已停止。"
-    case .denied: return "macOS 拒绝访问贴纸库。请重新选择 Stickers 文件夹，或在「隐私与安全性」中检查贴纸桥的文件访问权限。"
-    case .noWrite: return "贴纸库只读，暂时无法添加。可以先导出图片。"
-    case .stale: return "贴纸库的授权已失效，请重新选择 Stickers 文件夹。"
-    case .busy: return "贴纸库正在使用中，请稍后再检查。"
-    case .unsupported: return "这版贴纸库的结构尚未支持，请先导出图片。"
-    case .unavailable: return "无法读取贴纸库，请稍后重试。也可以先导出图片。"
+    case .wrongFolder: return L("请只选系统定位的 Stickers 文件夹。其他目录或单个文件不能用作贴纸库。")
+    case .missing: return L("找不到贴纸库。请先在「信息」中打开一次「贴纸」，再重新选择文件夹。")
+    case .unsafe: return L("贴纸库的位置或文件类型异常。为保护原库，已停止。")
+    case .denied: return L("macOS 拒绝访问贴纸库。请重新选择 Stickers 文件夹，或在「隐私与安全性」中检查贴纸桥的文件访问权限。")
+    case .noWrite: return L("贴纸库只读，暂时无法添加。可以先导出图片。")
+    case .stale: return L("贴纸库的授权已失效，请重新选择 Stickers 文件夹。")
+    case .busy: return L("贴纸库正在使用中，请稍后再检查。")
+    case .unsupported: return L("这版贴纸库的结构尚未支持，请先导出图片。")
+    case .unavailable: return L("无法读取贴纸库，请稍后重试。也可以先导出图片。")
     }
   }
   static func classify(_ e: Error) -> Self {

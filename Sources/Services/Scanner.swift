@@ -101,11 +101,11 @@ struct ScannerService {
   }
   private func probe(_ u: URL) throws {
     let v = try u.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey])
-    guard v.isSymbolicLink != true else { throw BridgeError("请直接选择源文件或文件夹，不能选择符号链接。") }
+    guard v.isSymbolicLink != true else { throw BridgeError(L("请直接选择源文件或文件夹，不能选择符号链接。")) }
     if v.isDirectory == true {
       _ = try fm.contentsOfDirectory(atPath: u.path)
     } else if v.isRegularFile != true {
-      throw BridgeError("未找到可读取的文件。")
+      throw BridgeError(L("未找到可读取的文件。"))
     }
   }
 
@@ -116,7 +116,7 @@ struct ScannerService {
     for root in roots {
       try Task.checkCancellation()
       if source != .files && source.isBroadFolder(root) {
-        throw BridgeError("这个目录包含其他文件。请只选表情所在的文件夹。")
+        throw BridgeError(L("这个目录包含其他文件。请只选表情所在的文件夹。"))
       }
       do { try probe(root) } catch  where roots.count > 1 {
         result.skipped += 1
@@ -126,7 +126,7 @@ struct ScannerService {
       case .qq:
         let emoji = try qqFolders(root)
         guard !emoji.isEmpty else {
-          throw BridgeError("未找到表情目录。请选 QQ 数据文件夹、nt_qq_… 账号文件夹或其中的 nt_data/Emoji。")
+          throw BridgeError(L("未找到表情目录。请选 QQ 数据文件夹、nt_qq_… 账号文件夹或其中的 nt_data/Emoji。"))
         }
         for q in emoji {
           try favorites(q, &result)
@@ -144,7 +144,7 @@ struct ScannerService {
             fm.fileExists(atPath: root.appendingPathComponent($0).path)
           })
         {
-          throw BridgeError("请选择导出文件夹里的 stickers 子文件夹，以免混入聊天图片。")
+          throw BridgeError(L("请选择导出文件夹里的 stickers 子文件夹，以免混入聊天图片。"))
         }
         try general(folder, source, source == .files ? Self.local : "贴纸包", &result, report: report)
         result.rootsFound += 1
@@ -154,24 +154,24 @@ struct ScannerService {
     result.assets.removeAll { !seen.insert($0.id).inserted }
     if source == .qq {
       if result.rootsFound > 1 {
-        result.notices.append("已合并 \(result.rootsFound) 个账号的本地表情。可单独选择某个账号文件夹。")
+        result.notices.append(L("已合并 \(result.rootsFound) 个账号的本地表情。可单独选择某个账号文件夹。"))
       }
       let unmatched = result.assets.lazy.filter { $0.category == Self.otherCache }.count
       if unmatched > 0 {
-        result.notices.append("\(unmatched) 张原图缺少同账号的收藏缩略图，已归入「其他缓存」。这些图片仍可查看、导出或添加到 iMessage。")
+        result.notices.append(L("\(unmatched) 张原图缺少同账号的收藏缩略图，已归入「其他缓存」。这些图片仍可查看、导出或添加到 iMessage。"))
       }
       if result.assets.contains(where: { $0.category == Self.favorites }) {
-        result.notices.append("收藏依据 QQ 本机的缩略图记录识别，优先读取同编号原图。缓存与当前账号的在线收藏可能有差异。")
+        result.notices.append(L("收藏依据 QQ 本机的缩略图记录识别，优先读取同编号原图。缓存与当前账号的在线收藏可能有差异。"))
       }
       if result.previews > 0 {
-        result.notices.append("\(result.previews) 张使用可读取的缓存。商城分组来自本机清单，不代表当前订阅状态。")
+        result.notices.append(L("\(result.previews) 张使用可读取的缓存。商城分组来自本机清单，不代表当前订阅状态。"))
       }
     }
     if source == .wechat && result.skipped > 0 {
-      result.notices.append("\(result.skipped) 个文件无法作为普通图片读取。可选择由微信导出的图片，App 不读取密钥或聊天数据库。")
+      result.notices.append(L("\(result.skipped) 个文件无法作为普通图片读取。可选择由微信导出的图片，App 不读取密钥或聊天数据库。"))
     }
     if source == .telegram && result.skipped > 0 {
-      result.notices.append("跳过 \(result.skipped) 个非图片或暂不支持的 TGS、视频等文件。")
+      result.notices.append(L("跳过 \(result.skipped) 个非图片或暂不支持的 TGS、视频等文件。"))
     }
     return result
   }
@@ -274,7 +274,7 @@ struct ScannerService {
         let record = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
         let items = record["imgs"] as? [[String: Any]], items.count <= 2000
       else { continue }
-      let pack = ((record["name"] as? String) ?? "商城 \(packID)").cleanName
+      let pack = ((record["name"] as? String) ?? L("商城 \(packID)")).cleanName
       let sizing = MarketSizing(record)
       let files = Dictionary(grouping: try direct(dir)) { file -> String in
         String(file.deletingPathExtension().lastPathComponent.lowercased().prefix(32))
@@ -365,7 +365,7 @@ struct ScannerService {
       guard
         !["xwechat_files", "com.tencent.xinWeChat", "Documents", "Data", "business"].contains(
           r.lastPathComponent)
-      else { throw BridgeError("没有找到微信表情目录。可改选已导出的表情文件夹。") }
+      else { throw BridgeError(L("没有找到微信表情目录。可改选已导出的表情文件夹。")) }
       try general(r, .wechat, "微信导出", &result, report: report)
       result.rootsFound += 1
       return
@@ -410,7 +410,7 @@ struct ScannerService {
         }
         let files = try direct(file)
         if files.count + stack.count + processed > 100_000 {
-          throw BridgeError("目录过大，请只选包含表情的子文件夹。")
+          throw BridgeError(L("目录过大，请只选包含表情的子文件夹。"))
         }
         stack.append(contentsOf: files.reversed().map { ($0, depth + 1) })
         continue
@@ -433,8 +433,8 @@ struct ScannerService {
       }
       processed += 1
       let folder = file.deletingLastPathComponent().lastPathComponent
-      let pack = depth > 1 ? (folder.count >= 40 ? "贴纸包 " + String(folder.prefix(6)) : folder) : ""
-      let title = source == .whatsapp ? "贴纸 " + String(file.lastPathComponent.prefix(8)) : nil
+      let pack = depth > 1 ? (folder.count >= 40 ? L("贴纸包 ") + String(folder.prefix(6)) : folder) : ""
+      let title = source == .whatsapp ? L("贴纸 ") + String(file.lastPathComponent.prefix(8)) : nil
       result.include(
         autoreleasepool { Asset.read(file, source, category, pack: pack, title: title) })
       if processed % 100 == 0 { report(result.assets.count) }

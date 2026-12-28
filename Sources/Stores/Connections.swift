@@ -39,12 +39,12 @@ extension Library {
     {
       return
     }
-    notice = Notice(title: "请打开系统设置", body: "进入「隐私与安全性」中的「文件与文件夹」，找到贴纸桥。")
+    notice = Notice(title: L("请打开系统设置"), body: L("进入「隐私与安全性」中的「文件与文件夹」，找到贴纸桥。"))
   }
   func pasteImage() {
     guard !busy else { return }
     do { accept(try ClipboardImages.files(from: .general, scratch: access.cacheFolder())) } catch {
-      notice = Notice(title: "没有读取到图片", body: error.localizedDescription, warning: true)
+      notice = Notice(title: L("没有读取到图片"), body: error.localizedDescription, warning: true)
     }
   }
   func openLocal() {
@@ -53,9 +53,9 @@ extension Library {
     panel.canChooseFiles = true
     panel.canChooseDirectories = true
     panel.allowsMultipleSelection = true
-    panel.title = "打开本地图片"
-    panel.prompt = "打开"
-    panel.message = "本次浏览所选图片或文件夹。需要长期保留的文件夹可以稍后固定。"
+    panel.title = L("打开本地图片")
+    panel.prompt = L("打开")
+    panel.message = L("本次浏览所选图片或文件夹。需要长期保留的文件夹可以稍后固定。")
     presentPanel(panel) { [weak self] urls in self?.accept(urls) }
   }
   func accept(_ urls: [URL]) {
@@ -72,7 +72,7 @@ extension Library {
     }
     guard !busy else { return }
     let panel = directoryPanel(
-      title: "连接 \(s.title)", prompt: "允许读取", message: s.selectionInstructions)
+      title: L("连接 \(s.title)"), prompt: L("允许读取"), message: s.selectionInstructions)
     if let url = s.folder { panel.directoryURL = url }
     presentPanel(panel) { [weak self] urls in
       guard let self, let url = urls.first else { return }
@@ -90,8 +90,8 @@ extension Library {
   func choosePin(replacing id: UUID? = nil) {
     guard !busy else { return }
     let panel = directoryPanel(
-      title: "固定本地文件夹", prompt: "固定到侧边栏",
-      message: "以后可以直接打开这个文件夹。取消固定会保留原文件。")
+      title: L("固定本地文件夹"), prompt: L("固定到侧边栏"),
+      message: L("以后可以直接打开这个文件夹。取消固定会保留原文件。"))
     panel.allowsMultipleSelection = id == nil
     presentPanel(panel) { [weak self] urls in self?.pin(urls, replacing: id) }
   }
@@ -102,7 +102,7 @@ extension Library {
     for url in urls where url.isFileURL {
       let lease = FolderLease(url)
       guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else {
-        finish(Notice(title: "只能固定文件夹", body: "把图片拖到中间区域即可临时打开。", warning: true))
+        finish(Notice(title: L("只能固定文件夹"), body: L("把图片拖到中间区域即可临时打开。"), warning: true))
         continue
       }
       let existing = pins.first { item in
@@ -117,7 +117,7 @@ extension Library {
         return a?.isEqual(b) == true
       }
       if let existing, id != nil && existing.id != id {
-        finish(Notice(title: "文件夹已固定", body: "可以从侧边栏直接打开「\(existing.name)」。", warning: true))
+        finish(Notice(title: L("文件夹已固定"), body: L("可以从侧边栏直接打开「\(existing.name)」。"), warning: true))
         continue
       }
       let pinned = existing ?? PinnedFolder(id: id ?? UUID(), name: url.lastPathComponent)
@@ -178,7 +178,7 @@ extension Library {
     }
     guard access.known(.origin(o)) else {
       if case .pin = o, loading[o] == nil {
-        issues[o] = ReadIssue(kind: .permission, message: "没有有效的访问记录。请选择原来的文件夹重新连接。")
+        issues[o] = ReadIssue(kind: .permission, message: L("没有有效的访问记录。请选择原来的文件夹重新连接。"))
       }
       return
     }
@@ -220,7 +220,7 @@ extension Library {
           onCancel: { worker.cancel() })
         guard loading[o]?.token == token, !Task.isCancelled else { return }
         if o == .temporary && result.assets.isEmpty {
-          throw BridgeError("没有找到可读取的图片，请选择图片文件或表情文件夹。")
+          throw BridgeError(L("没有找到可读取的图片，请选择图片文件或表情文件夹。"))
         }
         loading[o] = nil
         pendingPins[o] = nil
@@ -242,13 +242,13 @@ extension Library {
     let message = kind.message(o.source, error: error)
     if !restoring && (access.known(.origin(o)) || collections[o] != nil) {
       // Keep a working connection when a replacement is cancelled or invalid.
-      notice = Notice(title: "未能打开新的文件夹", body: message, warning: true)
+      notice = Notice(title: L("未能打开新的文件夹"), body: message, warning: true)
       return
     }
     if case .pin(let id) = o, !restoring, !access.known(.origin(o)) {
       pins.removeAll { $0.id == id }
       if origin == o { display(nil) }
-      notice = Notice(title: "无法固定文件夹", body: message, warning: true)
+      notice = Notice(title: L("无法固定文件夹"), body: message, warning: true)
       return
     }
     if restoring {
@@ -367,7 +367,7 @@ extension Library {
       } catch {
         guard receiving?.token == token, !Task.isCancelled else { return }
         receiving = nil
-        receivedIssue = "接收缓存暂时无法读取，其他分类仍可用。"
+        receivedIssue = L("接收缓存暂时无法读取，其他分类仍可用。")
       }
     }
     receiving = ScanTask(token: token, task: task)

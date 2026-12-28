@@ -18,7 +18,7 @@
       lib.show(.export)
       try await settle()
       try require(
-        lib.outputName == nil && lib.banner?.title == "已导出 3 / 3 张"
+        lib.outputName == nil && lib.banner?.title == L("已导出 \("3 / 3") 张")
           && lib.lastExport == other, "本次导出不应设置默认")
       try await shot("export")
       lib.accept([picture])
@@ -156,7 +156,7 @@
       response = nil
       lib.selectStickerFolder(addingSelection: true)
       try require(
-        lib.dialog == .add && prompts.last == "连接并添加 1 张" && !lib.stickerKnown
+        lib.dialog == .add && prompts.last == L("连接并添加 \(1) 张") && !lib.stickerKnown
           && lib.selected == sticker && lib.trialCompletions == 0, "取消贴纸库授权")
       response = [source]
       lib.selectStickerFolder(addingSelection: true)
@@ -175,7 +175,7 @@
       try await settle()
       try require(
         lib.trialCompletions == 1 && lib.dialog == nil && lib.notice == nil && lib.stickerReady
-          && lib.banner?.title == "已添加 1 张贴纸" && prompts.count == before + 4 && configured,
+          && lib.banner?.title == L("已添加 \(1) 张贴纸") && prompts.count == before + 4 && configured,
         "连接后直接添加或防重复提交错误")
       try await shot("add-success")
       lib.trialOpaque = true
@@ -184,6 +184,8 @@
       lib.banner = nil
       try await openPreferences(.sources)
       try await shot("manage-sources", settings: true)
+      lib.settingsPane = .general
+      try await shot("manage-general", settings: true)
       lib.settingsPane = .export
       try await shot("manage-export", settings: true)
       try await verifyPreferenceFailure()
@@ -197,7 +199,7 @@
       try await settle()
       try require(
         lib.stickerReady && lib.access.stored(.stickers) && lib.trialCompletions == 1
-          && prompts.last == "连接贴纸库" && (try? Data(contentsOf: db)) == empty, "管理连接不应提交")
+          && prompts.last == L("连接贴纸库") && (try? Data(contentsOf: db)) == empty, "管理连接不应提交")
       try await closePreferences()
       try await shot("add-ready")
       let connected = prompts.count
@@ -206,7 +208,7 @@
       try await settle()
       try require(
         lib.trialCompletions == 2 && lib.notice == nil && lib.dialog == nil
-          && lib.banner?.title == "已添加 1 张贴纸" && prompts.count == connected, "已连接时重复询问")
+          && lib.banner?.title == L("已添加 \(1) 张贴纸") && prompts.count == connected, "已连接时重复询问")
       try require(try Data(contentsOf: db) == empty, "改变了测试库原件")
       try await shot("direct-add")
       log("PASS 选择「好的」300×300，无授权时连接并添加，误选、拒绝、取消、设置不写入、重复点击防护、直接添加、副本读回")
@@ -289,7 +291,7 @@
       try await settle()
       try require(
         lib.stickerReady && lib.trialCompletions == 1 && lib.dialog == nil && lib.notice == nil
-          && lib.banner?.title == "已添加 1 张贴纸" && prompts.isEmpty
+          && lib.banner?.title == L("已添加 \(1) 张贴纸") && prompts.isEmpty
           && (try? Data(contentsOf: db)) == untouched,
         "恢复贴纸授权或 GIF 直接添加失败")
       try await shot("readback")

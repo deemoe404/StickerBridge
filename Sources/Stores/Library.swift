@@ -3,9 +3,14 @@ import OSLog
 import SwiftUI
 
 enum MediaFilter: String, CaseIterable, Identifiable {
-  case all = "全部"
-  case still = "静态"
-  case moving = "动图"
+  case all, still, moving
+  var title: String {
+    switch self {
+    case .all: L("全部")
+    case .still: L("静态")
+    case .moving: L("动图")
+    }
+  }
   var id: Self { self }
 }
 enum Dialog: String, Identifiable {
@@ -13,7 +18,7 @@ enum Dialog: String, Identifiable {
   var id: String { rawValue }
 }
 enum SettingsPane: String {
-  case sources, export, stickers
+  case sources, export, stickers, general
 }
 struct Notice: Identifiable {
   let id = UUID()
@@ -60,7 +65,17 @@ struct SelectionStats {
   let log = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "local.stickerbridge.mac",
     category: "Library")
-  let writerSupported = WriterClient.compatible
+  enum WriterState { case unchecked, checking, ready, failed, unavailable }
+  @Published private(set) var writerState: WriterState = WriterClient.canProbe ? .unchecked : .unavailable
+  var writerSupported: Bool { writerState == .ready }
+  func checkWriter() {
+    guard writerState == .unchecked || writerState == .failed else { return }
+    writerState = .checking
+    Task { [weak self] in
+      let passed = await Task.detached(priority: .utility) { WriterClient.probe() }.value
+      self?.writerState = passed ? .ready : .failed
+    }
+  }
   static let appSources = Source.allCases.filter { $0 != .files }
   @Published var setup: Bool
   @Published var current: Destination?
@@ -183,23 +198,30 @@ struct SelectionStats {
   var connectionIssue: ReadIssue? { origin.flatMap { issues[$0] } }
   var stickerReady: Bool { stickerAccess != nil && stickerIssue == nil && !checkingStickers }
   var stickerKnown: Bool { access.known(.stickers) }
-  var limits: String? { writerSupported ? nil : "当前系统尚未通过贴纸库写入验证，仍可导出文件。" }
+  var limits: String? {
+    switch writerState {
+    case .unchecked, .checking: L("正在用临时贴纸库检查兼容性…")
+    case .failed: L("临时贴纸库自检未通过。可在设置中重试，或导出原图。")
+    case .unavailable: L("当前系统尚未通过贴纸库写入验证，仍可导出文件。")
+    case .ready: nil
+    }
+  }
   var title: String {
-    if setup { return "选择来源" }
-    if origin == nil { return "表情库" }
-    return category.isEmpty ? name(of: origin!) : category
+    if setup { return L("选择来源") }
+    if origin == nil { return L("表情库") }
+    return category.isEmpty ? name(of: origin!) : category.categoryTitle
   }
   var subtitle: String {
     guard let origin, !setup else { return "" }
     if !category.isEmpty { return name(of: origin) }
-    if origin == .temporary { return "本次打开" }
-    if case .pin = origin { return "已固定" }
-    return scan.map { "\($0.assets.count.formatted()) 张表情" } ?? ""
+    if origin == .temporary { return L("本次打开") }
+    if case .pin = origin { return L("已固定") }
+    return scan.map { L("\($0.assets.count.formatted()) 张表情") } ?? ""
   }
   func name(of origin: Origin) -> String {
     switch origin {
-    case .app(let s): return s == .files ? "本地图片" : s.title
-    case .pin(let id): return pins.first { $0.id == id }?.name ?? "本地文件夹"
+    case .app(let s): return s == .files ? L("本地图片") : s.title
+    case .pin(let id): return pins.first { $0.id == id }?.name ?? L("本地文件夹")
     }
   }
   func start(open urls: [URL] = []) {

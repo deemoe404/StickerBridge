@@ -2,25 +2,35 @@
 
 在 Mac 上浏览 QQ 等应用的本地表情，拖到访达导出，或添加到 iMessage 个人贴纸库。
 
-[下载 v1.2.0](https://github.com/deemoe404/StickerBridge/releases/tag/v1.2.0) · [使用指南](docs/guide.md) · [开发与测试](docs/development.md) · [更新记录](CHANGELOG.md)
+[下载 1.3.0（Apple Silicon）](https://github.com/deemoe404/StickerBridge/releases/download/v1.3.0/StickerBridge-1.3.0-arm64.zip) · [发布说明](https://github.com/deemoe404/StickerBridge/releases/tag/v1.3.0) · [使用指南](docs/guide.md) · [开发与测试](docs/development.md) · [更新记录](CHANGELOG.md)
 
 ## 安装与使用
 
-需要 **Apple Silicon Mac 和 macOS 27.0 或更高版本**。发布包使用临时签名，未经 Apple 公证。
+需要 **Apple Silicon Mac 和 macOS 26.0 或更高版本**。应用使用临时签名，未经 Apple 公证。下载后可用 [SHA256SUMS.txt](https://github.com/deemoe404/StickerBridge/releases/download/v1.3.0/SHA256SUMS.txt) 核对文件。
 
-1. 解压 `StickerBridge-1.2.0-arm64.zip`，将「贴纸桥」拖到「应用程序」。
+1. 解压 `StickerBridge-1.3.0-arm64.zip`，将「贴纸桥」拖到「应用程序」。
 2. 打开贴纸桥，选择 QQ 并点「允许读取」，或直接将本地图片拖入窗口。
 3. 点选表情，或从空白处拖动框选。将选中的表情拖到访达，或点「导出」。
 
 ![贴纸桥浏览 QQ 商城表情包「迪莫的日常」，右侧预览「上班」](docs/preview.png)
 
-**添加到 iMessage** 仅支持 macOS 27.4（26D5036g），使用非公开框架，改动可能经 iCloud 同步。首次添加前请查看[连接步骤](docs/guide.md#添加到-imessage)和[备份说明](docs/guide.md#系统兼容性和备份)。
+### 添加到 iMessage
+
+**macOS 26 的写入支持仍为实验功能。** 先在「设置 → iMessage」查看兼容性自检。应用在 macOS 26 和 27.4（26D5036g）上用临时库测试静态图和 GIF，自检通过后才开放连接。其他系统版本或自检未通过时，仍可浏览和导出。
+
+写入使用非公开框架，添加前会生成加密备份并在副本上试写。贴纸可能通过 iCloud 同步。请先阅读[连接步骤](docs/guide.md#添加到-imessage)和[备份说明](docs/guide.md#系统兼容性和备份)。
+
+### 更新与语言
+
+- **1.2.0 用户请手动下载一次**，退出旧版后替换应用。已安装 1.3.0（构建号 9）的用户无需重复安装。
+- 从 1.3.0 起，应用默认每天检查 GitHub Releases。可以在「设置 → 通用」开启自动下载并在退出时安装，或从「贴纸桥 → 检查更新…」手动检查。更新清单和安装包均会验签。
+- 支持简体中文和英文。默认跟随 macOS，也可在「系统设置 → 通用 → 语言与地区 → 应用程序」中为贴纸桥单独选择语言。
 
 ## 本地开发
 
-安装完整 Xcode，在仓库根目录运行以下命令。无需下载第三方依赖。
+安装完整 Xcode，在仓库根目录运行以下命令。首次构建自动下载并校验 Sparkle 2.11.1。
 
 ```sh
 ./script/build_and_run.sh  # 构建并启动
-./script/test.sh           # 运行测试（完整测试需 macOS 27.4，26D5036g）
+./script/test.sh           # 离线测试，含独立贴纸库回读
 ```

@@ -18,7 +18,7 @@ enum BridgeJob {
         bytesPerRow: f.width * 4, space: color,
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
       let address = context.data
-    else { throw BridgeError("无法核对动图内容。") }
+    else { throw BridgeError(L("无法核对动图内容。")) }
     context.setBlendMode(.copy)
     var hash = SHA256()
     hash.update(data: Data("\(f.dimensions)-\(f.frames)".utf8))
@@ -33,7 +33,7 @@ enum BridgeJob {
           let time =
             (props[kCGImagePropertyHEICSUnclampedDelayTime] ?? props[kCGImagePropertyHEICSDelayTime])
             as? Double
-        else { throw BridgeError("无法核对动图帧数据。") }
+        else { throw BridgeError(L("无法核对动图帧数据。")) }
         context.draw(frame, in: CGRect(x: 0, y: 0, width: f.width, height: f.height))
         hash.update(bufferPointer: UnsafeRawBufferPointer(start: address, count: f.pixels * 4))
         withUnsafeBytes(of: time.bitPattern.littleEndian) { hash.update(bufferPointer: $0) }
@@ -95,12 +95,13 @@ enum BridgeJob {
   }
 
   static func add(
-    _ items: [PreparedSticker], to url: URL, expected: Inventory, record: (UUID) -> Void
+    _ items: [PreparedSticker], to url: URL, expected: Inventory,
+    using existing: StickerStore? = nil, record: (UUID) -> Void
   ) throws {
-    let store = StickerStore(persistence: .customFile(url))
+    let store = existing ?? StickerStore(persistence: .customFile(url))
     guard try store.count(type: .userContent) == expected.users,
       try store.count(type: .recent) == expected.recent
-    else { throw BridgeError("系统返回的贴纸数与快照不同，已停止。") }
+    else { throw BridgeError(L("系统返回的贴纸数与快照不同，已停止。")) }
     var saved = [(UUID, PreparedSticker)]()
     for item in items {
       let still = Sticker.Representation(
@@ -111,7 +112,7 @@ enum BridgeJob {
         isPreferred: false)
       var images = [still, preview]
       if let motion = item.animated {
-        guard let type = motion.contentType else { throw BridgeError("无法识别动图格式。") }
+        guard let type = motion.contentType else { throw BridgeError(L("无法识别动图格式。")) }
         // The picker can inspect the first representation independently of
         // isPreferred. Keep both signals consistent with the actual bytes.
         images.insert(
@@ -126,7 +127,7 @@ enum BridgeJob {
       sticker.setValue(item.name, forKey: "searchText")
       let written = try store.addSticker(sticker)
       guard let id = written.value(forKey: "identifier") as? UUID else {
-        throw BridgeError("系统没有返回新增贴纸的编号。")
+        throw BridgeError(L("系统没有返回新增贴纸的编号。"))
       }
       record(id)
       guard expected.rows[id] == nil,
@@ -135,7 +136,7 @@ enum BridgeJob {
           + id.uuidString,
         let reps = found.value(forKey: "representations") as? [NSObject],
         matches(reps, item)
-      else { throw BridgeError("系统框架未返回完整的贴纸，请检查贴纸面板。") }
+      else { throw BridgeError(L("系统框架未返回完整的贴纸，请检查贴纸面板。")) }
       saved.append((id, item))
     }
     let current = try ReadStore(url).inspect()
@@ -159,16 +160,18 @@ enum BridgeJob {
     let files = try Recovery.snapshot(db, in: trial)
     let testDB = trial.appendingPathComponent(Recovery.database)
     guard try ReadStore(testDB).inspect() == state, try db.version() == stamp else {
-      throw BridgeError("快照期间贴纸库已变化，请稍后再试。")
+      throw BridgeError(L("快照期间贴纸库已变化，请稍后再试。"))
     }
     let verified = scratch.appendingPathComponent("Verified")
     let archive = try Recovery.protect(
       files, base: appFolder, verification: verified, inventory: state)
     report.backup = archive.lastPathComponent
-    try add(unique, to: testDB, expected: state, record: { _ in })
+    try autoreleasepool {
+      try add(unique, to: testDB, expected: state, record: { _ in })
+    }
     guard try db.inspect() == state, try db.version() == stamp,
       try ReadStore(target).inspect() == state
-    else { throw BridgeError("试写期间现用库已变化。没有向现用库写入，请稍后重试。") }
+    else { throw BridgeError(L("试写期间现用库已变化。没有向现用库写入，请稍后重试。")) }
     report.didStartLive = true
     try add(unique, to: target, expected: state) { id in
       report.added += 1

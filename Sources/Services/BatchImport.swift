@@ -66,7 +66,7 @@ enum BatchImport {
         do {
           image = try autoreleasepool { try StickerRenderer.prepare(item, animated: animate) }
         } catch is CancellationError { throw CancellationError() } catch {
-          status.rejected.append((item.id, "「\(item.title)」\(error.localizedDescription)"))
+          status.rejected.append((item.id, L("「\(item.title)」\(error.localizedDescription)")))
           index += 1
           await report(.converting(index))
           continue
@@ -83,7 +83,7 @@ enum BatchImport {
           }
           try Task.checkCancellation()
           if compressionAllowed == false {
-            status.rejected.append((item.id, "「\(item.title)」需要压缩，已按你的选择跳过。"))
+            status.rejected.append((item.id, L("「\(item.title)」需要压缩，已按你的选择跳过。")))
             index += 1
             await report(.converting(index))
             continue
@@ -104,7 +104,7 @@ enum BatchImport {
       }
       try await flush()
     } catch is CancellationError {
-      status.stopped = "已取消后续处理。已完成的批次会保留。"
+      status.stopped = L("已取消后续处理。已完成的批次会保留。")
     } catch { status.stopped = error.localizedDescription }
     if status.stopped != nil {
       if !status.uncertain { status.retryIDs.append(contentsOf: batchIDs) }

@@ -32,13 +32,15 @@ import SwiftUI
 @main struct StickerBridgeApp: App {
   @NSApplicationDelegateAdaptor(ApplicationDelegate.self) private var delegate
   @StateObject private var library = Library()
+  @StateObject private var updates = Updates()
   var body: some Scene {
-    Window("贴纸桥", id: "library") {
+    Window(L("贴纸桥"), id: "library") {
       MainWindow().environmentObject(library)
         .frame(minWidth: 820, minHeight: library.setup ? 610 : 530)
         .focusedSceneObject(library)
         .onAppear {
           delegate.library = library
+          library.checkWriter()
           #if BRIDGE_TESTING
             GalleryRun.start(library)
           #else
@@ -51,16 +53,17 @@ import SwiftUI
     .windowResizability(.contentMinSize)
     .commands {
       SidebarCommands()
-      BridgeCommands(library: library)
+      BridgeCommands(library: library, updates: updates)
     }
     Settings {
-      BridgeSettings().environmentObject(library)
+      BridgeSettings(updates: updates).environmentObject(library)
     }
   }
 }
 
 struct BridgeCommands: Commands {
   @ObservedObject var library: Library
+  @ObservedObject var updates: Updates
   @FocusedObject private var activeLibrary: Library?
   var blocked: Bool {
     activeLibrary == nil || library.busy || library.dialog != nil || library.notice != nil
@@ -68,17 +71,21 @@ struct BridgeCommands: Commands {
   var browsing: Bool { !blocked && !library.setup && !library.all.isEmpty }
   var selection: Bool { browsing && !library.chosen.isEmpty }
   var body: some Commands {
+    CommandGroup(after: .appInfo) {
+      Button(L("检查更新…")) { updates.check() }
+        .disabled(!updates.available || library.busy || FileDrag.pending)
+    }
     CommandGroup(replacing: .newItem) {
-      Button("打开本地图片…") { library.openLocal() }.keyboardShortcut("o").disabled(blocked)
-      Button("固定文件夹…") { library.choosePin() }.disabled(blocked)
-      Button("连接来源…") { library.show(.connect) }.disabled(blocked)
-      Button("从剪贴板粘贴图片") { library.pasteImage() }
+      Button(L("打开本地图片…")) { library.openLocal() }.keyboardShortcut("o").disabled(blocked)
+      Button(L("固定文件夹…")) { library.choosePin() }.disabled(blocked)
+      Button(L("连接来源…")) { library.show(.connect) }.disabled(blocked)
+      Button(L("从剪贴板粘贴图片")) { library.pasteImage() }
         .keyboardShortcut("v", modifiers: [.command, .shift]).disabled(blocked)
       Divider()
       Button(library.exportLabel) { library.show(.export) }.keyboardShortcut("e")
         .disabled(!selection)
-      Menu("导出选项") { ExportOptions(library: library) }.disabled(!browsing)
-      Button("在访达中显示上次导出位置") {
+      Menu(L("导出选项")) { ExportOptions(library: library) }.disabled(!browsing)
+      Button(L("在访达中显示上次导出位置")) {
         if let url = library.lastExport { library.revealExport(url) }
       }.disabled(blocked || library.lastExport == nil)
       Button(library.addLabel) { library.show(.add) }
@@ -87,39 +94,39 @@ struct BridgeCommands: Commands {
       Button(library.staticLabel) { library.requestAdd(animate: false) }
         .disabled(!selection || library.animationCount == 0 || library.limits != nil)
       Divider()
-      Button("获取商城大图…") { library.show(.download) }
+      Button(L("获取商城大图…")) { library.show(.download) }
         .disabled(!selection || library.downloadable.isEmpty)
-      Button("在访达中显示源文件") { library.revealSelection() }.disabled(!selection)
+      Button(L("在访达中显示源文件")) { library.revealSelection() }.disabled(!selection)
     }
     CommandGroup(after: .sidebar) {
-      Button(library.showInspector ? "隐藏预览" : "显示预览") { library.toggleInspector() }
+      Button(library.showInspector ? L("隐藏预览") : L("显示预览")) { library.toggleInspector() }
         .keyboardShortcut("i", modifiers: [.command, .option]).disabled(!browsing)
       Divider()
-      Button("放大缩略图") { library.zoom(by: 12) }.keyboardShortcut("+")
+      Button(L("放大缩略图")) { library.zoom(by: 12) }.keyboardShortcut("+")
         .disabled(!browsing || library.tileWidth >= 172)
-      Button("缩小缩略图") { library.zoom(by: -12) }.keyboardShortcut("-")
+      Button(L("缩小缩略图")) { library.zoom(by: -12) }.keyboardShortcut("-")
         .disabled(!browsing || library.tileWidth <= 90)
-      Button("还原缩略图大小") { library.tileWidth = 128 }.keyboardShortcut("0")
+      Button(L("还原缩略图大小")) { library.tileWidth = 128 }.keyboardShortcut("0")
         .disabled(!browsing)
       Divider()
-      Button("刷新来源") { library.refresh() }.keyboardShortcut("r")
+      Button(L("刷新来源")) { library.refresh() }.keyboardShortcut("r")
         .disabled(blocked || library.origin == nil || library.setup || library.reading)
     }
     CommandGroup(replacing: .help) {
-      Button("贴纸桥使用说明") { library.show(.help) }.disabled(blocked)
+      Button(L("贴纸桥使用说明")) { library.show(.help) }.disabled(blocked)
     }
-    CommandMenu("表情") {
-      Button("全选表情") { library.selectAll() }.keyboardShortcut("a", modifiers: [.command, .shift])
+    CommandMenu(L("表情")) {
+      Button(L("全选表情")) { library.selectAll() }.keyboardShortcut("a", modifiers: [.command, .shift])
         .disabled(library.visible.isEmpty || !browsing)
-      Button("取消选择") { library.deselect() }.keyboardShortcut("d").disabled(!selection)
+      Button(L("取消选择")) { library.deselect() }.keyboardShortcut("d").disabled(!selection)
       Divider()
-      Button("搜索表情…") { library.requestSearch &+= 1 }.keyboardShortcut("f").disabled(!browsing)
-      Menu("类型") {
-        Picker("类型", selection: $library.media) {
-          ForEach(MediaFilter.allCases) { Text($0.rawValue).tag($0) }
+      Button(L("搜索表情…")) { library.requestSearch &+= 1 }.keyboardShortcut("f").disabled(!browsing)
+      Menu(L("类型")) {
+        Picker(L("类型"), selection: $library.media) {
+          ForEach(MediaFilter.allCases) { Text($0.title).tag($0) }
         }.pickerStyle(.inline).labelsHidden()
       }.disabled(!browsing)
-      Menu("筛选和排序") { FilterChoices(library: library) }.disabled(!browsing)
+      Menu(L("筛选和排序")) { FilterChoices(library: library) }.disabled(!browsing)
     }
   }
 }
@@ -136,7 +143,7 @@ struct MainWindow: View {
   var body: some View {
     Group {
       if library.setup {
-        SetupView().navigationTitle("选择来源")
+        SetupView().navigationTitle(L("选择来源"))
           .overlay { if hovering { DropCue(pin: false) } }
           .dropDestination(for: URL.self, action: openTemporary, isTargeted: track)
       } else {
@@ -218,9 +225,9 @@ struct MainWindow: View {
     if let folder = n.folder {
       return Alert(
         title: Text(n.title), message: Text(n.body),
-        primaryButton: .default(Text("在访达中显示")) { NSWorkspace.shared.open(folder) },
-        secondaryButton: .cancel(Text("完成")))
+        primaryButton: .default(Text(L("在访达中显示"))) { NSWorkspace.shared.open(folder) },
+        secondaryButton: .cancel(Text(L("完成"))))
     }
-    return Alert(title: Text(n.title), message: Text(n.body), dismissButton: .default(Text("好")))
+    return Alert(title: Text(n.title), message: Text(n.body), dismissButton: .default(Text(L("好"))))
   }
 }

@@ -189,7 +189,7 @@ private final class SelectionBox: NSView {
     allowsEmptySelection = true
     register(GridCell.self, forItemWithIdentifier: GridCell.reuse)
     dataSource = self
-    setAccessibilityLabel("表情网格")
+    setAccessibilityLabel(L("表情网格"))
     unregisterDraggedTypes()
   }
   required init?(coder: NSCoder) { fatalError("StickerCollection requires a layout") }
@@ -484,9 +484,9 @@ private final class SelectionBox: NSView {
       add(library.addLabel, #selector(doAdd))
       if library.animationCount > 0 { add(library.staticLabel, #selector(doStatic)) }
     }
-    if !library.downloadable.isEmpty { add("获取商城大图…", #selector(doDownload)) }
+    if !library.downloadable.isEmpty { add(L("获取商城大图…"), #selector(doDownload)) }
     menu.addItem(.separator())
-    add("在访达中显示源文件", #selector(reveal))
+    add(L("在访达中显示源文件"), #selector(reveal))
     return menu
   }
   @objc private func doExport() { library?.show(.export) }
@@ -532,7 +532,7 @@ struct AssetTile: View {
   private var selectionColor: Color { active ? .accentColor : Color(nsColor: .secondaryLabelColor) }
   private var description: String {
     "\(item.title)，\(item.quality.title)，\(item.format.dimensions)，\(item.format.ext.uppercased())"
-      + (item.format.animated ? "，动图" : "")
+      + (item.format.animated ? L("，动图") : "")
   }
   var body: some View {
     Button(action: select) {
