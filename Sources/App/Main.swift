@@ -29,12 +29,12 @@ import SwiftUI
   func applicationWillTerminate(_ notification: Notification) { library?.close() }
 }
 
-@main struct StickerBridgeApp: App {
+@main struct StickieApp: App {
   @NSApplicationDelegateAdaptor(ApplicationDelegate.self) private var delegate
   @StateObject private var library = Library()
   @StateObject private var updates = Updates()
   var body: some Scene {
-    Window(L("贴纸桥"), id: "library") {
+    Window(L("贴贴"), id: "library") {
       MainWindow().environmentObject(library)
         .frame(minWidth: 820, minHeight: library.setup ? 610 : 530)
         .focusedSceneObject(library)
@@ -113,7 +113,7 @@ struct BridgeCommands: Commands {
         .disabled(blocked || library.origin == nil || library.setup || library.reading)
     }
     CommandGroup(replacing: .help) {
-      Button(L("贴纸桥使用说明")) { library.show(.help) }.disabled(blocked)
+      Button(L("贴贴使用说明")) { library.show(.help) }.disabled(blocked)
     }
     CommandMenu(L("表情")) {
       Button(L("全选表情")) { library.selectAll() }.keyboardShortcut("a", modifiers: [.command, .shift])

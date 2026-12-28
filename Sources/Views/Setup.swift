@@ -56,7 +56,7 @@ struct SetupView: View {
       }
       Divider()
       HStack(spacing: 10) {
-        HelpLink { library.show(.help) }.help(L("贴纸桥使用说明"))
+        HelpLink { library.show(.help) }.help(L("贴贴使用说明"))
         Button(L("打开本地图片…"), action: library.openLocal)
         Spacer()
         Button(hasConnections ? L("开始浏览") : L("暂时跳过")) { library.finishSetup() }

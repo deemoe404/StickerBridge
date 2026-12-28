@@ -39,7 +39,7 @@ extension Library {
     {
       return
     }
-    notice = Notice(title: L("请打开系统设置"), body: L("进入「隐私与安全性」中的「文件与文件夹」，找到贴纸桥。"))
+    notice = Notice(title: L("请打开系统设置"), body: L("进入「隐私与安全性」中的「文件与文件夹」，找到贴贴。"))
   }
   func pasteImage() {
     guard !busy else { return }

@@ -114,9 +114,10 @@
       NSApp.activate()
       NSApp.appearance = NSAppearance(named: .aqua)
       let language = Bundle.main.preferredLocalizations.first
-      let english = language == "en"
-      try require(L("贴纸桥") == (english ? "StickerBridge" : "贴纸桥")
-        && ScannerService.market.categoryTitle == (english ? "Store" : "商城表情"),
+      let expected = ["en": ("Stickie", "English"), "zh-Hans": ("贴贴", "简体中文"),
+                      "zh-Hant": ("貼貼", "繁體中文")][language ?? ""]
+      try require(L("贴贴") == expected?.0 && L("简体中文") == expected?.1
+        && ScannerService.market.categoryTitle == (language == "en" ? "Store" : "商城表情"),
         "本地化资源缺失")
       log("locale " + (language ?? "unknown"))
       log("phase \(phase), pid \(ProcessInfo.processInfo.processIdentifier)")
@@ -124,7 +125,7 @@
         guard let self else { return nil }
         let prompt = panel.prompt ?? ""
         self.prompts.append(prompt)
-        if prompt.hasPrefix("连接") || prompt.hasPrefix("Connect") {
+        if prompt == L("连接贴纸库") || prompt == L("连接并添加 \(self.lib.chosen.count) 张") {
           self.configured =
             self.configured && panel.canChooseDirectories && !panel.canChooseFiles
             && !panel.canCreateDirectories && !panel.allowsMultipleSelection

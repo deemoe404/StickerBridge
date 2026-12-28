@@ -33,7 +33,7 @@ enum FolderFailure: Equatable {
     case .permission:
       if source.folder != nil {
         return
-          L("macOS 拒绝了读取请求。请用系统选择器重新选取\(source.grantFolderName)文件夹。若仍受限，可在「隐私与安全性 → 文件与文件夹」中查看贴纸桥的权限。")
+          L("macOS 拒绝了读取请求。请用系统选择器重新选取\(source.grantFolderName)文件夹。若仍受限，可在「隐私与安全性 → 文件与文件夹」中查看贴贴的权限。")
       }
       return L("macOS 拒绝了读取请求。请重新选择要读取的图片或文件夹。")
     case .missing: return L("原来的位置已不存在或暂时不可用。请重新选取\(source.grantFolderName)文件夹。")

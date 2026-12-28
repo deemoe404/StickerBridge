@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "貼貼";
+"CFBundleName" = "貼貼";
+"NSAppDataUsageDescription" = "讀取你連接的 QQ、微信等 App 的表情。連接 Stickers 時只檢查權限。按一下「加入」後，「貼貼」會先備份再更新本機貼圖資料庫。";
+"NSHumanReadableCopyright" = "本機個人工具 · 2026";
+"Image" = "圖片";

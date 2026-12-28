@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(plutil -extract CFBundleShortVersionString raw -o - Resources/Info.plist)
-release="$PWD/outputs/贴纸桥 $version"
-archive="StickerBridge-$version-arm64.zip"
+release="$PWD/outputs/Stickie $version"
+archive="Stickie-$version-arm64.zip"
 account=local.stickerbridge.mac
 base="https://github.com/deemoe404/StickerBridge/releases"
 tools="$PWD/work/sparkle/bin"
@@ -14,9 +14,9 @@ stage=$(mktemp -d "$PWD/work/update-XXXXXXXX")
 mkdir "$stage/assets"
 cp "$release/$archive" "$stage/assets/"
 ditto -x -k "$stage/assets/$archive" "$stage/unpacked"
-app="$stage/unpacked/贴纸桥.app"
+app="$stage/unpacked/Stickie.app"
 codesign --verify --strict --deep "$app"
-diff -qr --no-dereference "$app" "$release/贴纸桥.app"
+diff -qr --no-dereference "$app" "$release/Stickie.app"
 info="$app/Contents/Info.plist"
 for key in CFBundleVersion CFBundleShortVersionString LSMinimumSystemVersion SUPublicEDKey SUFeedURL; do
     test "$(plutil -extract "$key" raw -o - "$info")" = "$(plutil -extract "$key" raw -o - Resources/Info.plist)"

@@ -101,10 +101,10 @@ struct UpdateSettings: View {
       }
       Section {
         LabeledContent(L("语言")) {
-          Text(verbatim: Bundle.main.preferredLocalizations.first == "en" ? "English" : "简体中文")
+          Text(L("简体中文"))
         }
       } footer: {
-        Text(L("可在「系统设置 → 通用 → 语言与地区 → 应用程序」中单独为贴纸桥选择语言。"))
+        Text(L("可在「系统设置 → 通用 → 语言与地区 → 应用程序」中单独为贴贴选择语言。"))
       }
     }
   }

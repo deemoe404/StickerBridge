@@ -9,7 +9,7 @@ private let stringsBundle: Bundle = {
       .deletingLastPathComponent()
     guard app.pathExtension == "app", let bundle = Bundle(url: app) else { return .main }
     if let language = ProcessInfo.processInfo.environment["STICKERBRIDGE_LANGUAGE"],
-      ["en", "zh-Hans"].contains(language),
+      ["en", "zh-Hans", "zh-Hant"].contains(language),
       let path = bundle.url(forResource: language, withExtension: "lproj"),
       let localized = Bundle(url: path)
     {

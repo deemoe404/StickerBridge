@@ -10,9 +10,9 @@
 ./script/build_and_run.sh --gallery
 ```
 
-1. 第一条命令生成 `outputs/贴纸桥 1.3.0/贴纸桥.app` 和 `StickerBridge-1.3.0-arm64.zip`。正式运行可直接打开 App。`./script/build_and_run.sh --verify` 会构建、启动正式应用并检查进程。构建脚本不会强制关闭正在使用的同一版本。
+1. 第一条命令生成 `outputs/Stickie 1.3.1/Stickie.app` 和 `Stickie-1.3.1-arm64.zip`。正式运行可直接打开 App。`./script/build_and_run.sh --verify` 会构建、启动正式应用并检查进程。构建脚本不会强制关闭正在使用的同一版本。
 2. 第二条命令验证图像识别、导出字节、动画、批次、重复项、权限错误、备份提取和独立库回读。完整框架测试需本机能加载 Stickers 并通过独立库自检。
-3. 第三条命令编译独立的验收版，生成离线素材，用独立偏好设置在两个进程中检查导航、选区、授权恢复和导出。代码中只包含测试写入助手。运行需要兼容的 Stickers 框架、图形会话和窗口截图权限。另运行 `./script/gallery.sh en` 可复用独立验收版检查英文。日志位于 `work/qa/latest.txt`，窗口截图位于 `work/qa/shots/`。若项目已有指定的本地验收素材，会优先复用这些素材。源码包不附个人贴纸、授权书签、备份或密钥。
+3. 第三条命令编译独立的验收版，生成离线素材，用独立偏好设置在两个进程中检查导航、选区、授权恢复和导出。代码中只包含测试写入助手。运行需要兼容的 Stickers 框架、图形会话和窗口截图权限。另运行 `./script/gallery.sh zh-Hant` 和 `./script/gallery.sh en` 可复用独立验收版检查繁体中文和英文。日志位于 `work/qa/latest.txt`，窗口截图位于 `work/qa/shots/`。若项目已有指定的本地验收素材，会优先复用这些素材。源码包不附个人贴纸、授权书签、备份或密钥。
 
 工具栏与设置使用系统控件。图标源文件位于 `Resources/AppIcon.icon`，使用 Xcode 的 `actool` 编译。`./script/icon-previews.sh` 可以在 `work/mac/icon-previews` 生成六种外观和小尺寸预览。
 
@@ -38,12 +38,16 @@ export STICKERBRIDGE_SWIFT_DEVELOPER_DIR=/Library/Developer/CommandLineTools
 
 ## 本地化
 
-使用 `L("…")` 包装面向用户的 `String.LocalizationValue`，在 `Resources/{zh-Hans,en}.lproj` 中维护 Localizable 和 InfoPlist 两组 strings。主程序将当前语言传给写入助手。分类持久化键沿用 1.2.0 的值。发布构建通过编译器导出的 stringsdata 核对两种语言和格式参数。
+使用 `L("…")` 包装面向用户的 `String.LocalizationValue`，在 `Resources/{zh-Hans,zh-Hant,en}.lproj` 中维护 Localizable 和 InfoPlist 两组 strings。主程序将当前语言传给写入助手。分类持久化键沿用 1.2.0 的值。发布构建通过编译器导出的 stringsdata 核对三种语言、显示名、键集合和格式参数。
+
+## 名称与兼容性
+
+应用包固定为 `Stickie.app`。未本地化的 `CFBundleDisplayName`、`CFBundleName` 和可执行文件名均为 `Stickie`，开发语言为英文。简体中文显示「贴贴」，繁体中文显示「貼貼」。旧版原位更新可能沿用旧文件名，参见[升级说明](guide.md#从贴纸桥升级)。仓库仍为 deemoe404/StickerBridge。保留 local.stickerbridge.mac、Sparkle 公钥和清单地址，以及 Application Support/StickerBridge 目录和原备份格式。不要把这些兼容性标识随显示名批量替换。
 
 ## GitHub Releases 更新
 
 1. 递增 `CFBundleShortVersionString` 和整数 `CFBundleVersion` 后构建。Sparkle 以构建号判断新旧。已交付的试用包也需要更高的构建号才能收到更新。
-2. 运行 `/usr/bin/python3 script/test_update.py`。它在 127.0.0.1 上使用临时应用标识和一次性密钥，验证真实 Sparkle 下载、验签、退出安装及替换后签名，不使用发布私钥。
-3. 在拥有贴纸桥签名密钥的 Mac 上运行 `./script/prepare_update.sh`。它会解压并验证归档、核对公钥与包标识、生成并复核签名清单与 ZIP，输出到同一版本目录。签名账户为 `local.stickerbridge.mac`，私钥在登录钥匙串中。妥善保管该密钥，丢失后现有临时签名安装无法直接信任新密钥。不要把私钥放进代码或 Release。参考 [Sparkle 签名说明](https://sparkle-project.org/documentation/)。
-4. 获准发布时，将 **同一批** `StickerBridge-<版本>-arm64.zip`、`appcast.xml`、`SHA256SUMS.txt` 作为 `v<版本>` 的 Release 资产，让该版本成为最新正式版。脚本不会上传。重新压缩、改名或修改清单后必须重新准备并核验。已发布的旧版本不必改动。
+2. 运行 `/usr/bin/python3 script/test_update.py`。它在 127.0.0.1 上使用临时应用标识和一次性密钥，模拟从旧名贴纸桥（构建号 9）升级到 Stickie（构建号 10），验证真实 Sparkle 下载、验签、退出安装及替换后签名，不使用发布私钥。
+3. 在拥有贴贴签名密钥的 Mac 上运行 `./script/prepare_update.sh`。它会解压并验证归档、核对公钥与包标识、生成并复核签名清单与 ZIP，输出到同一版本目录。签名账户为 `local.stickerbridge.mac`，私钥在登录钥匙串中。妥善保管该密钥，丢失后现有临时签名安装无法直接信任新密钥。不要把私钥放进代码或 Release。参考 [Sparkle 签名说明](https://sparkle-project.org/documentation/)。
+4. 获准发布时，将 **同一批** `Stickie-<版本>-arm64.zip`、`appcast.xml`、`SHA256SUMS.txt` 作为 `v<版本>` 的 Release 资产，让该版本成为最新正式版。脚本不会上传。重新压缩、改名或修改清单后必须重新准备并核验。已发布的旧版本不必改动。
 5. 发布后从 `https://github.com/deemoe404/StickerBridge/releases/latest/download/appcast.xml` 回读，核对其签名、版本、最低系统和 ZIP 的下载地址及哈希，再用旧构建验证更新。草稿、预发布和本地测试无法替代这一步。

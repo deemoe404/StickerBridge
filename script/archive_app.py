@@ -9,7 +9,7 @@ from pathlib import Path
 def main():
     app = Path(sys.argv[1]).resolve(strict=True)
     destination = Path(sys.argv[2])
-    assert app.name == "贴纸桥.app" and (app / "Contents/MacOS/StickerBridge").is_file()
+    assert app.name == "Stickie.app" and (app / "Contents/MacOS/Stickie").is_file()
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=7) as z:
         for path in sorted(app.rglob("*")):
             if path.is_symlink():
@@ -30,7 +30,9 @@ def main():
     with zipfile.ZipFile(destination) as z:
         assert z.testzip() is None
         for entry in z.infolist():
-            assert entry.flag_bits & 0x800
+            assert entry.filename.startswith("Stickie.app/")
+            if not entry.filename.isascii():
+                assert entry.flag_bits & 0x800
             if stat.S_ISLNK(entry.external_attr >> 16):
                 assert z.read(entry) == os.fsencode(os.readlink(app.parent / entry.filename))
             elif not entry.is_dir():

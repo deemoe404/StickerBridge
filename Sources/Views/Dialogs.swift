@@ -50,7 +50,7 @@ struct BridgeDialog: View {
         L("已选 \(library.chosen.count) 张，连接成功后将直接添加。")
       )
     case .export: (L("检查导出位置"), L("已保留所选的 \(library.chosen.count) 张表情。"))
-    case .help: (L("贴纸桥使用说明"), L("浏览表情、导出原文件或添加到「信息」。"))
+    case .help: (L("贴贴使用说明"), L("浏览表情、导出原文件或添加到「信息」。"))
     case .progress: ("", "")
     }
   }

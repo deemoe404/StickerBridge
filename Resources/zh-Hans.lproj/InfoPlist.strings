@@ -1,5 +1,5 @@
-"CFBundleDisplayName" = "贴纸桥";
-"CFBundleName" = "贴纸桥";
-"NSAppDataUsageDescription" = "读取你连接的 QQ、微信等应用的表情。连接 Stickers 时只检查权限。点击添加后，贴纸桥将先备份再更新本机贴纸库。";
+"CFBundleDisplayName" = "贴贴";
+"CFBundleName" = "贴贴";
+"NSAppDataUsageDescription" = "读取你连接的 QQ、微信等应用的表情。连接 Stickers 时只检查权限。点击添加后，贴贴将先备份再更新本机贴纸库。";
 "NSHumanReadableCopyright" = "本地个人工具 · 2026";
-"图片" = "图片";
+"Image" = "图片";

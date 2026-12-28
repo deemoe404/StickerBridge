@@ -66,7 +66,7 @@ func execute() throws {
     }
   #else
     guard arguments == ["--check-access"] || arguments == ["--add-confirmed"]
-    else { throw BridgeError(L("请从贴纸桥中确认添加。")) }
+    else { throw BridgeError(L("请从贴贴中确认添加。")) }
     expected = StickerFolder.system
   #endif
 

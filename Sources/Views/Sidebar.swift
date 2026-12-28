@@ -311,7 +311,7 @@ struct Welcome: View {
     }
     .frame(minWidth: 390, maxWidth: .infinity, maxHeight: .infinity)
     .overlay(alignment: .bottomTrailing) {
-      HelpLink { library.show(.help) }.help(L("贴纸桥使用说明")).padding(16)
+      HelpLink { library.show(.help) }.help(L("贴贴使用说明")).padding(16)
     }
   }
 }

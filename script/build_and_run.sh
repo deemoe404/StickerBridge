@@ -8,19 +8,19 @@ case "$mode" in
     *) echo "用法 ./script/build_and_run.sh [--build-only|--verify|--debug|--logs|--telemetry|--gallery|--build-gallery]"; exit 2;;
 esac
 mkdir -p work/mac/cache outputs
-product="StickerBridge"
+product="Stickie"
 bundle="local.stickerbridge.mac"
 helper=StickerWriter
 version=$(plutil -extract CFBundleShortVersionString raw -o - Resources/Info.plist)
-release="$PWD/outputs/贴纸桥 $version"
-app="$release/贴纸桥.app"
+release="$PWD/outputs/Stickie $version"
+app="$release/Stickie.app"
 extra=()
 trial=()
 if [[ "$mode" == --gallery || "$mode" == --build-gallery ]]; then
-    product=StickerBridgeQA
+    product=StickieQA
     bundle="local.stickerbridge.mac.qa"
     helper=TrialWriter
-    app="$PWD/work/贴纸桥验收.app"
+    app="$PWD/work/StickieQA.app"
     extra=(-D BRIDGE_TESTING Tests/Gallery*.swift)
     trial=(--trial)
 fi
@@ -50,8 +50,8 @@ cp -R Resources/*.lproj "$contents/Resources/"
 if [[ "$helper" == TrialWriter ]]; then
     for file in "$contents"/Resources/*.lproj/InfoPlist.strings; do
         plutil -convert binary1 "$file"
-        plutil -replace CFBundleDisplayName -string StickerBridgeQA "$file"
-        plutil -replace CFBundleName -string StickerBridgeQA "$file"
+        plutil -replace CFBundleDisplayName -string StickieQA "$file"
+        plutil -replace CFBundleName -string StickieQA "$file"
     done
 fi
 # Keep the layered icon, including its system appearances, in the asset catalog.
@@ -67,8 +67,8 @@ mv "$build/icon.plist" "work/mac/$product-icon.plist"
 plutil -replace CFBundleExecutable -string "$product" "$contents/Info.plist"
 plutil -replace CFBundleIdentifier -string "$bundle" "$contents/Info.plist"
 if [[ "$helper" == TrialWriter ]];then
-    plutil -replace CFBundleName -string 贴纸桥验收 "$contents/Info.plist"
-    plutil -replace CFBundleDisplayName -string 贴纸桥验收 "$contents/Info.plist"
+    plutil -replace CFBundleName -string StickieQA "$contents/Info.plist"
+    plutil -replace CFBundleDisplayName -string StickieQA "$contents/Info.plist"
     plutil -remove CFBundleDocumentTypes "$contents/Info.plist"
 fi
 plutil -lint "$contents/Info.plist"
@@ -92,16 +92,16 @@ codesign --force --sign - --timestamp=none "$stage"
 codesign --verify --strict --deep "$stage"
 if [[ "$helper" == StickerWriter ]]; then
     mkdir -p "$release"
-    /usr/bin/python3 script/archive_app.py "$stage" "$build/贴纸桥.zip"
+    /usr/bin/python3 script/archive_app.py "$stage" "$build/Stickie.zip"
     # Keep a previous signature and its archive together. Never leave a
     # stale appcast next to a newly built ZIP, even for the same version.
     if [[ -e "$release/appcast.xml" || -e "$release/SHA256SUMS.txt" ]]; then
         previous=$(mktemp -d "$PWD/work/mac/previous-release-XXXXXXXX")
-        for asset in appcast.xml SHA256SUMS.txt "StickerBridge-$version-arm64.zip"; do
+        for asset in appcast.xml SHA256SUMS.txt "Stickie-$version-arm64.zip"; do
             if [[ -f "$release/$asset" ]]; then mv "$release/$asset" "$previous/"; fi
         done
     fi
-    mv "$build/贴纸桥.zip" "$release/StickerBridge-$version-arm64.zip"
+    mv "$build/Stickie.zip" "$release/Stickie-$version-arm64.zip"
 fi
 if [[ -e "$app" ]];then
     [[ ! -L "$app" && -f "$app/Contents/Info.plist" && "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist")" == "$bundle" ]] || { echo "同名目录不是本工具，已停止。";exit 2; }

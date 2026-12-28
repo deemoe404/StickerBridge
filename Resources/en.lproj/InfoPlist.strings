@@ -1,5 +1,5 @@
-"CFBundleDisplayName" = "StickerBridge";
-"CFBundleName" = "StickerBridge";
+"CFBundleDisplayName" = "Stickie";
+"CFBundleName" = "Stickie";
 "NSAppDataUsageDescription" = "Read stickers from connected apps such as QQ and WeChat. Connecting Stickers only checks access. Adding stickers backs up your local library before changing it.";
 "NSHumanReadableCopyright" = "Personal utility · 2026";
-"图片" = "Image";
+"Image" = "Image";

@@ -2,10 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(plutil -extract CFBundleShortVersionString raw -o - Resources/Info.plist)
-release="outputs/贴纸桥 $version"
+release="outputs/Stickie $version"
 mkdir -p "$release" work
 out=$(mktemp -d "$PWD/work/source-XXXXXXXX")
-mkdir "$out/StickerBridge"
-cp -R Sources Tests Resources script docs README.md CHANGELOG.md .gitignore "$out/StickerBridge/"
-ditto --norsrc --noextattr -c -k --keepParent "$out/StickerBridge" "$out/贴纸桥-源码.zip"
-mv "$out/贴纸桥-源码.zip" "$release/"
+mkdir "$out/Stickie"
+cp -R Sources Tests Resources script docs README.md LICENSE CHANGELOG.md .gitignore "$out/Stickie/"
+ditto --norsrc --noextattr -c -k --keepParent "$out/Stickie" "$out/Stickie-Source.zip"
+mv "$out/Stickie-Source.zip" "$release/"

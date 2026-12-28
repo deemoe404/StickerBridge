@@ -25,7 +25,7 @@ struct BridgeSettings: View {
     .padding(.bottom, 42)
     .overlay(alignment: .bottomLeading) {
       HStack {
-        HelpLink { showingHelp = true }.help(L("贴纸桥使用说明"))
+        HelpLink { showingHelp = true }.help(L("贴贴使用说明"))
         Spacer()
       }.padding(.horizontal, 18).padding(.bottom, 14)
     }

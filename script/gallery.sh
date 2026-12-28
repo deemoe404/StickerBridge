@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
 language="${1:-zh-Hans}"
-case "$language" in zh-Hans|en) ;; *) exit 2 ;; esac
-app="$PWD/work/贴纸桥验收.app"
+case "$language" in zh-Hans|zh-Hant|en) ;; *) exit 2 ;; esac
+app="$PWD/work/StickieQA.app"
 test -f "$app/Contents/Helpers/TrialWriter" && test ! -e "$app/Contents/Helpers/StickerWriter"
 run=$(mktemp -d "${TMPDIR%/}/StickerBridge-UI-XXXXXXXX")
 out="$run/work/qa"
@@ -29,12 +29,12 @@ else
     xcrun swift -module-cache-path "$PWD/work/mac/cache" script/SampleLibrary.swift "$run"
 fi
 mkdir -p work/qa/shots
-ditto --noextattr --norsrc "$app" "$run/贴纸桥验收.app"
-codesign --verify --strict --deep "$run/贴纸桥验收.app"
+ditto --noextattr --norsrc "$app" "$run/StickieQA.app"
+codesign --verify --strict --deep "$run/StickieQA.app"
 echo "Starting isolated UI check"
 domain=$(/usr/bin/uuidgen)
 for phase in capture restore; do
-    open -n "$run/贴纸桥验收.app" --args -AppleLanguages "($language)" --capture "$run" --trial-domain "$domain" --phase "$phase"
+    open -n "$run/StickieQA.app" --args -AppleLanguages "($language)" --capture "$run" --trial-domain "$domain" --phase "$phase"
     for n in {1..150};do
         if [[ -e "$out/$phase.txt" ]]; then
             if grep -qE '^complete$|^error:' "$out/$phase.txt"; then break; fi

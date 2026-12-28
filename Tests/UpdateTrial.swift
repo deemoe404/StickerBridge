@@ -7,7 +7,7 @@ import Sparkle
   var controller: SPUStandardUpdaterController!
   func applicationDidFinishLaunching(_ notification: Notification) {
     guard Bundle.main.bundleIdentifier?.hasPrefix("local.stickerbridge.updateTrial.") == true,
-      Bundle.main.infoDictionary?["CFBundleVersion"] as? String == "8"
+      Bundle.main.infoDictionary?["CFBundleVersion"] as? String == "9"
     else { exit(2) }
     if CommandLine.arguments.contains("--preferences") {
       let updates = Updates()

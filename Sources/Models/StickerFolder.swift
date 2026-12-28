@@ -9,7 +9,7 @@ enum StickerFolderIssue: String, Error, LocalizedError, Codable, Sendable {
     case .wrongFolder: return L("请只选系统定位的 Stickers 文件夹。其他目录或单个文件不能用作贴纸库。")
     case .missing: return L("找不到贴纸库。请先在「信息」中打开一次「贴纸」，再重新选择文件夹。")
     case .unsafe: return L("贴纸库的位置或文件类型异常。为保护原库，已停止。")
-    case .denied: return L("macOS 拒绝访问贴纸库。请重新选择 Stickers 文件夹，或在「隐私与安全性」中检查贴纸桥的文件访问权限。")
+    case .denied: return L("macOS 拒绝访问贴纸库。请重新选择 Stickers 文件夹，或在「隐私与安全性」中检查贴贴的文件访问权限。")
     case .noWrite: return L("贴纸库只读，暂时无法添加。可以先导出图片。")
     case .stale: return L("贴纸库的授权已失效，请重新选择 Stickers 文件夹。")
     case .busy: return L("贴纸库正在使用中，请稍后再检查。")
