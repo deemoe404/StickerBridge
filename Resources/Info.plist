@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
+    <key>CFBundleIdentifier</key><string>local.stickerbridge.mac</string>
+    <key>CFBundleExecutable</key><string>StickerBridge</string>
+    <key>CFBundleName</key><string>贴纸桥</string>
+    <key>CFBundleDisplayName</key><string>贴纸桥</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleShortVersionString</key><string>1.2.0</string>
+    <key>CFBundleVersion</key><string>8</string>
+    <key>LSMinimumSystemVersion</key><string>27.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppDataUsageDescription</key><string>读取你连接的 QQ、微信等应用的表情。连接 Stickers 时只检查权限。点击添加后，贴纸桥将先备份再更新本机贴纸库。</string>
+    <key>NSHumanReadableCopyright</key><string>本地个人工具 · 2026</string>
+    <key>CFBundleDocumentTypes</key>
+    <array><dict>
+        <key>CFBundleTypeName</key><string>图片</string>
+        <key>CFBundleTypeRole</key><string>Viewer</string>
+        <key>LSHandlerRank</key><string>Alternate</string>
+        <key>LSItemContentTypes</key><array><string>public.image</string></array>
+    </dict></array>
+</dict>
+</plist>

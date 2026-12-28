@@ -1,0 +1,14 @@
+/work/
+/outputs/
+/.build/
+/dist/
+.DS_Store
+xcuserdata/
+*.sbb
+*.sbb2
+*.key
+*.sqlite*
+*.stickerdb*
+*.db
+.env
+.env.*

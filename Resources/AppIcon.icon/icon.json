@@ -1,0 +1,73 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:0.19000,0.72200,0.98500,1.00000",
+      "extended-srgb:0.07000,0.25300,0.91300,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Sticker",
+      "layers": [
+        {
+          "image-name": "Sticker.svg",
+          "glass": true,
+          "name": "Sticker",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.48300,0.88500,1.00000,1.00000",
+                  "extended-srgb:0.24000,0.52300,0.98600,1.00000"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.32
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.37
+      }
+    },
+    {
+      "name": "Corner",
+      "layers": [
+        {
+          "image-name": "Corner.svg",
+          "glass": true,
+          "name": "Corner",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.98000,1.00000,1.00000,1.00000"
+              }
+            }
+          ],
+          "fill": {
+            "solid": "extended-srgb:0.71000,0.86300,1.00000,1.00000"
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.55
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.16
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
