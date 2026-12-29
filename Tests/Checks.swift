@@ -132,8 +132,34 @@ import UniformTypeIdentifiers
     try verifyMarketSizes(root, still: src, gif: gif)
     let t = try reader.scan(.telegram, roots: [telegram.deletingLastPathComponent()])
     try check(t.assets.count == 1 && t.skipped == 1, "Telegram 只读 stickers，跳过 TGS 和符号链接")
-    let w = try reader.scan(.wechat, roots: [root.appendingPathComponent("WeChat")])
+    let w = try ScannerService(findWeChatResource: { nil }).scan(.wechat, roots: [root.appendingPathComponent("WeChat")])
     try check(w.assets.count == 1, "微信普通图片，识别无扩展名的 PNG")
+    // One synthetic uncompressed PNG leaf. No installed WeChat or account required.
+    func be(_ n: Int) -> Data { withUnsafeBytes(of: UInt32(n).bigEndian) { Data($0) } }
+    let name = "expression_1.png"
+    let payload = be(src.count) + src
+    let names = Data([0, UInt8(name.count)]) + be(0) + name.data(using: .utf16BigEndian)!
+    let tree = 24 + payload.count + names.count
+    var rcc = Data("qres".utf8)
+    for word in [3, tree, 24, 24 + payload.count, 0] { rcc.append(be(word)) }
+    rcc.append(payload)
+    rcc.append(names)
+    rcc.append(Data(repeating: 0, count: 22))
+    let resource = root.appendingPathComponent("emoji.rcc")
+    try rcc.write(to: resource)
+    let wechatItems = try WeChatEmoji.load(resource, cache: root)
+    try check(wechatItems.count == 1 && wechatItems[0].category == ScannerService.builtIn
+      && wechatItems[0].searchable.contains("微笑") && wechatItems[0].sourceData() == src,
+      "微信系统表情可单独读取、搜索，保留 PNG 原件")
+    try Data([0]).write(to: wechatItems[0].url)
+    let repaired = try WeChatEmoji.load(resource, cache: root)
+    try check(repaired.count == 1 && repaired[0].sourceData() == src, "自动修复微信表情缓存")
+    for offset in [4, 8, 12, 16, 24, tree, tree + 4, tree + 10] {
+      var bad = rcc
+      bad[offset] = 255
+      try check(WeChatEmoji.images(in: bad).isEmpty, "拒绝异常微信资源字段 \(offset)")
+    }
+    try check(WeChatEmoji.images(in: rcc.dropLast()).isEmpty, "拒绝截断的微信资源")
     let manual = try reader.scan(.files, roots: [fake, fake, telegram])
     try check(manual.assets.count == 2, "多选文件、文件夹和重复路径")
     let result = Exporter.write(q.assets + [first], into: out, organize: true)

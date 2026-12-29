@@ -32,7 +32,7 @@ enum Source: String, CaseIterable, Codable, Identifiable, Sendable {
   var explanation: String {
     switch self {
     case .qq: L("读取 QQ 的收藏原图和商城表情包清单。也可以只选一个账号下的 Emoji 文件夹。")
-    case .wechat: L("读取微信能直接打开的表情图片。若缓存为专用格式，请选择已导出的表情文件夹。")
+    case .wechat: L("微信可直接加载系统表情，也可连接本地表情图片文件夹。")
     case .whatsapp: L("从 WhatsApp 的 stickers 文件夹读取本地 WebP 贴纸，按贴纸包分组。")
     case .telegram: L("选择 Telegram Desktop 导出结果中的 stickers 文件夹。支持 WebP 等图片，跳过 TGS 和视频。")
     case .files: L("选择一张、多张图片或整个文件夹。可直接拖入窗口。")

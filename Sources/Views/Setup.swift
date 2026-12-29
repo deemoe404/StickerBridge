@@ -26,7 +26,7 @@ extension Source {
   var brief: String {
     switch self {
     case .qq: L("我的收藏、商城和系统表情")
-    case .wechat: L("可直接打开的表情图片")
+    case .wechat: L("系统表情和本地图片")
     case .whatsapp: L("本地 WebP 贴纸包")
     case .telegram: L("Telegram Desktop 导出的贴纸")
     case .files: L("临时浏览图片或文件夹")
@@ -124,6 +124,12 @@ struct ConnectionRow: View {
           if problem?.kind == .missing && valid { library.restore(o) } else { library.reconnect(o) }
         }
       } else if !valid {
+        if source == .wechat, let resource = WeChatEmoji.installed {
+          Button(L("系统表情")) {
+            if library.dialog == .connect { library.dialog = nil }
+            library.receiveSelectedFolder(resource, for: .wechat)
+          }.help(L("只读取微信自带的表情，无需选择账号文件夹。"))
+        }
         Button(L("连接…")) { library.pickFolder(source) }.accessibilityLabel(L("连接 \(source.title)"))
       } else if !managing {
         Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)

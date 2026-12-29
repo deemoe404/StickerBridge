@@ -195,7 +195,7 @@ struct SourceTree: View {
       } else {
         ForEach(groups) { row in
           let waiting = row.name == ScannerService.received && library.receiving != nil
-          let only = source != .qq && groups.count == 1
+          let only = source != .qq && groups.count == 1 && row.name != ScannerService.builtIn
           Label {
             HStack {
               Text(only ? L("全部贴纸") : row.name.categoryTitle).lineLimit(1)

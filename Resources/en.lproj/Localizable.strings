@@ -468,3 +468,7 @@
 "测试库非空。" = "The test library is not empty.";
 "测试程序只可操作新建副本。" = "The test helper can only use a new copy.";
 "试验目录非空。" = "The test directory is not empty.";
+"系统表情和本地图片" = "Built-in emoji and local images";
+"未能读取微信系统表情。请检查本机安装的微信版本。" = "Could not load built-in emoji. Check the installed version of WeChat.";
+"只读取微信自带的表情，无需选择账号文件夹。" = "Load only built-in WeChat emoji without selecting an account folder.";
+"微信可直接加载系统表情，也可连接本地表情图片文件夹。" = "Load built-in WeChat emoji directly or connect a local folder of images.";

@@ -1,17 +1,17 @@
 # Stickie · 贴贴
 
-把自己存的图片拖进「贴贴」，框选后一起添加到 Mac 的 iMessage 个人贴纸库。也可以浏览 QQ 本地表情、打开 Telegram Desktop 导出的静态贴纸，或拖到访达导出。
+把自己存的图片拖进「贴贴」，框选后一起添加到 Mac 的 iMessage 个人贴纸库。也可以浏览 QQ 本地表情、微信系统表情，打开 Telegram Desktop 导出的静态贴纸，或拖到访达导出。
 
-[下载 1.3.1（Apple Silicon）](https://github.com/deemoe404/StickerBridge/releases/download/v1.3.1/Stickie-1.3.1-arm64.zip) · [发布说明](https://github.com/deemoe404/StickerBridge/releases/tag/v1.3.1) · [使用指南](docs/guide.md) · [开发与测试](docs/development.md) · [贡献指南](#贡献指南) · [更新记录](CHANGELOG.md)
+[下载 1.4.0（Apple Silicon）](https://github.com/deemoe404/StickerBridge/releases/download/v1.4.0/Stickie-1.4.0-arm64.zip) · [发布说明](https://github.com/deemoe404/StickerBridge/releases/tag/v1.4.0) · [使用指南](docs/guide.md) · [开发与测试](docs/development.md) · [贡献指南](#贡献指南) · [更新记录](CHANGELOG.md)
 
 1.3.1 起，应用文件统一为 `Stickie.app`。简体中文显示「贴贴」，繁体中文显示「貼貼」，英文显示 Stickie。
 
 ## 安装与使用
 
-需要 **Apple Silicon Mac 和 macOS 26.0 或更高版本**。应用使用临时签名，未经 Apple 公证。下载后可用 [SHA256SUMS.txt](https://github.com/deemoe404/StickerBridge/releases/download/v1.3.1/SHA256SUMS.txt) 核对文件。
+需要 **Apple Silicon Mac 和 macOS 26.0 或更高版本**。应用使用临时签名，未经 Apple 公证。下载后可用 [SHA256SUMS.txt](https://github.com/deemoe404/StickerBridge/releases/download/v1.4.0/SHA256SUMS.txt) 核对文件。
 
 1. 解压下载包，把里面的应用拖到「应用程序」。从旧版升级请先阅读[改名说明](docs/guide.md#从贴纸桥升级)。
-2. 打开应用，选择 QQ 并点「允许读取」，或直接将本地图片拖入窗口。
+2. 打开应用，在微信旁点「系统表情」即可加载本机微信自带的图片，无需选择账号文件夹。也可以选择 QQ 并点「允许读取」，或直接将本地图片拖入窗口。
 3. 点选表情，或从空白处拖动框选。将选中的表情拖到访达，或点「导出」。
 
 ![贴贴浏览 QQ 商城表情包「迪莫的日常」，右侧预览「上班」](docs/preview.png)

@@ -62,6 +62,7 @@ enum MarketSizing {
 
 struct ScannerService {
   let fm = FileManager.default
+  var findWeChatResource: @Sendable () -> URL? = { WeChatEmoji.installed }
   static let favorites = "我的收藏"
   static let market = "商城表情"
   static let builtIn = "系统表情"
@@ -112,6 +113,7 @@ struct ScannerService {
   func scan(
     _ source: Source, roots: [URL], includeReceived: Bool = false, report: Report = { _ in }
   ) throws -> Scan {
+    let wechatResource = source == .wechat ? findWeChatResource() : nil
     var result = Scan()
     for root in roots {
       try Task.checkCancellation()
@@ -136,7 +138,11 @@ struct ScannerService {
           result.rootsFound += 1
         }
       case .wechat:
-        try wechat(root, &result, report: report)
+        if root == wechatResource {
+          result.rootsFound += 1
+        } else {
+          try wechat(root, &result, report: report)
+        }
       case .whatsapp, .telegram, .files:
         let folder = source == .files ? root : try containedDir(root, "stickers") ?? root
         if source == .telegram && folder == root
@@ -149,6 +155,16 @@ struct ScannerService {
         try general(folder, source, source == .files ? Self.local : "贴纸包", &result, report: report)
         result.rootsFound += 1
       }
+    }
+    if source == .wechat, let resource = wechatResource {
+      let builtIns = (try? WeChatEmoji.load(resource)) ?? []
+      try Task.checkCancellation()
+      if builtIns.isEmpty {
+        let message = L("未能读取微信系统表情。请检查本机安装的微信版本。")
+        if roots == [resource] { throw BridgeError(message) }
+        result.notices.append(message)
+      }
+      result.assets.append(contentsOf: builtIns)
     }
     var seen = Set<String>()
     result.assets.removeAll { !seen.insert($0.id).inserted }

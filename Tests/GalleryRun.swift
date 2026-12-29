@@ -15,7 +15,7 @@
       }
       guard !active, let dir = argument("--capture"), let phase = argument("--phase"),
         StickerFolder.trialSession != nil,
-        ["capture", "restore", "upgrade", "layout", "migration", "demo", "panel", "reopen-panel"]
+        ["wechat", "capture", "restore", "upgrade", "layout", "migration", "demo", "panel", "reopen-panel"]
           .contains(
             phase)
       else { return }
@@ -49,6 +49,7 @@
         do {
           try test.prepare()
           switch phase {
+          case "wechat": try await test.wechatRun()
           case "capture": try await test.captureRun()
           case "restore", "upgrade": try await test.restoredRun()
           case "layout": try await test.windowLayout()
@@ -274,6 +275,47 @@
     func closeSheet() async throws {
       lib.dialog = nil
       try await wait(380)
+    }
+
+    func wechatRun() async throws {
+      lib.start()
+      try await shot("setup")
+      let folder = qa.appendingPathComponent("xwechat_files")
+      let persist = folder.appendingPathComponent("fixture/business/emoticon/Persist")
+      try fm.createDirectory(at: persist, withIntermediateDirectories: true)
+      try Data(repeating: 0, count: 32).write(to: persist.appendingPathComponent("unsupported"))
+      response = [folder]
+      lib.pickFolder(.wechat)
+      try await settle()
+      lib.finishSetup()
+      try await wait()
+      try await shot("wechat")
+      guard let resource = WeChatEmoji.installed else { throw BridgeError("需要安装微信") }
+      let items = lib.all
+      try require(!items.isEmpty && items.allSatisfy { $0.category == ScannerService.builtIn },
+        "未加载微信系统表情")
+      let original = WeChatEmoji.images(in: try Data(contentsOf: resource))
+      try require(original.count == items.count, "系统表情数量不一致")
+      let out = try dir("微信导出测试")
+      let names = FilePromise.names(for: items)
+      for (index, item) in items.enumerated() {
+        let url = out.appendingPathComponent(names[index])
+        try FilePromise(asset: item, name: names[index], leases: []) { _ in }.write(to: url)
+        let exported = try Data(contentsOf: url)
+        try require(exported == original[index].png, "拖出改变了 PNG")
+      }
+      let export = Exporter.write(items, into: try dir("批量导出"), organize: true)
+      try require(export.errors.isEmpty && export.files.count == items.count, "批量导出失败")
+      log("PASS PNG × \(items.count) · 逐张拖出写入和批量导出")
+      lib.forget(.app(.wechat))
+      lib.receiveSelectedFolder(resource, for: .wechat)
+      try await settle()
+      try require(lib.all == items && lib.access.stored(.origin(.app(.wechat))), "独立连接失败")
+      lib.access.invalidate(.origin(.app(.wechat)))
+      lib.restore(.app(.wechat))
+      try await settle()
+      try require(lib.all == items && lib.issues[.app(.wechat)] == nil, "恢复失败")
+      log("PASS 系统表情独立连接与书签恢复")
     }
 
     func captureRun() async throws {

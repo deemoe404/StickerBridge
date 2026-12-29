@@ -10,7 +10,7 @@ if [[ -n "${STICKERBRIDGE_SWIFT_DEVELOPER_DIR:-}" ]]; then
     export DEVELOPER_DIR="$STICKERBRIDGE_SWIFT_DEVELOPER_DIR"
 fi
 ./script/writer.sh --trial
-xcrun swiftc "${flags[@]}" -D BRIDGE_TESTING Sources/Models/*.swift Sources/Services/{Scanner,Renderer,Exports,WriterClient,BatchImport}.swift Tests/Checks.swift Tests/AnimationChecks.swift Tests/WorkflowChecks.swift -o work/mac/checks
+xcrun swiftc "${flags[@]}" -D BRIDGE_TESTING Sources/Models/*.swift Sources/Services/{Scanner,WeChatEmoji,Renderer,Exports,WriterClient,BatchImport}.swift Tests/Checks.swift Tests/AnimationChecks.swift Tests/WorkflowChecks.swift -o work/mac/checks
 work/mac/checks
 xcrun swiftc "${flags[@]}" Sources/Models/*.swift Sources/Writer/{Inventory,Recovery}.swift Tests/RecoveryTrial.swift -o work/mac/recovery-check
 work/mac/recovery-check

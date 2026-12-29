@@ -10,7 +10,7 @@
 ./script/build_and_run.sh --gallery
 ```
 
-1. 第一条命令生成 `outputs/Stickie 1.3.1/Stickie.app` 和 `Stickie-1.3.1-arm64.zip`。正式运行可直接打开 App。`./script/build_and_run.sh --verify` 会构建、启动正式应用并检查进程。构建脚本不会强制关闭正在使用的同一版本。
+1. 第一条命令生成 `outputs/Stickie 1.4.0/Stickie.app` 和 `Stickie-1.4.0-arm64.zip`。正式运行可直接打开 App。`./script/build_and_run.sh --verify` 会构建、启动正式应用并检查进程。构建脚本不会强制关闭正在使用的同一版本。
 2. 第二条命令验证图像识别、导出字节、动画、批次、重复项、权限错误、备份提取和独立库回读。完整框架测试需本机能加载 Stickers 并通过独立库自检。
 3. 第三条命令编译独立的验收版，生成离线素材，用独立偏好设置在两个进程中检查导航、选区、授权恢复和导出。代码中只包含测试写入助手。运行需要兼容的 Stickers 框架、图形会话和窗口截图权限。另运行 `./script/gallery.sh zh-Hant` 和 `./script/gallery.sh en` 可复用独立验收版检查繁体中文和英文。日志位于 `work/qa/latest.txt`，窗口截图位于 `work/qa/shots/`。若项目已有指定的本地验收素材，会优先复用这些素材。源码包不附个人贴纸、授权书签、备份或密钥。
 
